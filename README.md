@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/lucabrbi/mixxed-er/main/res/images/icons/scalable/apps/mixxed-er.svg" width="104" alt="">
+  <img src="https://lucabrbi.github.io/mixxed-er/screenshots/icon.png" width="104" alt="">
 </p>
 
 <h1 align="center">Mixxed-er</h1>
@@ -17,7 +17,7 @@
   <a href="#screenshots">Screenshots</a>
 </p>
 
-![Mixxed-er playing two synced tracks: the discs spin, the waveforms scroll and the meters move with the music](https://raw.githubusercontent.com/lucabrbi/mixxed-er/main/docs/screenshots/00-live.webp)
+![Mixxed-er playing two synced tracks: the discs spin, the waveforms scroll and the meters move with the music](https://lucabrbi.github.io/mixxed-er/screenshots/00-live.webp)
 
 ## Why I made this
 
@@ -46,19 +46,19 @@ You need a Mac with Apple silicon (M1 or newer) and macOS 11 or later.
 
 ## Screenshots
 
-![The dark theme, Void, with two synced tracks playing](https://raw.githubusercontent.com/lucabrbi/mixxed-er/main/docs/screenshots/01-night-shift.jpg)
+![The dark theme, Void, with two synced tracks playing](https://lucabrbi.github.io/mixxed-er/screenshots/01-night-shift.jpg)
 
-![Void and Paper, the two themes, side by side](https://raw.githubusercontent.com/lucabrbi/mixxed-er/main/docs/screenshots/02-void-and-paper.jpg)
+![Void and Paper, the two themes, side by side](https://lucabrbi.github.io/mixxed-er/screenshots/02-void-and-paper.jpg)
 
-![A close look at the spinning disc](https://raw.githubusercontent.com/lucabrbi/mixxed-er/main/docs/screenshots/03-the-disc.jpg)
+![A close look at the spinning disc](https://lucabrbi.github.io/mixxed-er/screenshots/03-the-disc.jpg)
 
-![Three-colour waveforms with beat grid](https://raw.githubusercontent.com/lucabrbi/mixxed-er/main/docs/screenshots/04-waveforms.jpg)
+![Three-colour waveforms with beat grid](https://lucabrbi.github.io/mixxed-er/screenshots/04-waveforms.jpg)
 
-![The light theme, Paper](https://raw.githubusercontent.com/lucabrbi/mixxed-er/main/docs/screenshots/05-paper.jpg)
+![The light theme, Paper](https://lucabrbi.github.io/mixxed-er/screenshots/05-paper.jpg)
 
-![Details: time, tempo, hot cues, mixer, waveforms and library](https://raw.githubusercontent.com/lucabrbi/mixxed-er/main/docs/screenshots/06-details.jpg)
+![Details: time, tempo, hot cues, mixer, waveforms and library](https://lucabrbi.github.io/mixxed-er/screenshots/06-details.jpg)
 
-![Effects and samplers open under the decks](https://raw.githubusercontent.com/lucabrbi/mixxed-er/main/docs/screenshots/07-effects-and-samplers.jpg)
+![Effects and samplers open under the decks](https://lucabrbi.github.io/mixxed-er/screenshots/07-effects-and-samplers.jpg)
 
 <sub>Real renders of the app, some of them cropped, tilted or lit for effect. The tracks, artists and covers are made up.</sub>
 
