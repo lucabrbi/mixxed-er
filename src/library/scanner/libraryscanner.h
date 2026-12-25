@@ -7,6 +7,7 @@
 #include <QSemaphore>
 #include <QThread>
 #include <QThreadPool>
+#include <atomic>
 
 #include "library/dao/analysisdao.h"
 #include "library/dao/cuedao.h"
@@ -38,7 +39,8 @@ class LibraryScanner : public QThread {
     // The autoscan flag is used for the summary report. Receivers of scanSummary()
     // can use this to decide whether to show the summary dialog, for example hide
     // it for the automatic scan during startup.
-    void scan(bool autoscan = false);
+    // A quiet scan never opens a window, neither for the progress nor the summary.
+    void scan(bool autoscan = false, bool quiet = false);
 
     // Call from any thread to cancel the scan.
     void slotCancel();
@@ -132,4 +134,5 @@ class LibraryScanner : public QThread {
 
     bool m_canceled;
     bool m_manualScan;
+    std::atomic<bool> m_quietScan;
 };

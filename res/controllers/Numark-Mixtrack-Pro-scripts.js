@@ -1,708 +1,419 @@
-// Based on Numark Mixtrack Mapping Script Functions
-// 1/11/2010 - v0.1 - Matteo <matteo@magm3.com>
+// Numark Mixtrack Pro (2010). For both printed versions of the panel: the one
+// with EQ KILL, VIEW and TICK, and the one with HOT CUE and DELETE. They send
+// the same notes; set useHotCues below to true for the second one.
 //
-// 5/18/2011 - Changed by James Ralston
+// Based on the mappings by Matteo <matteo@magm3.com> (2010), James Ralston (2011)
+// and Darío José Freije <dario2004@gmail.com> (2012).
 //
-// Known Bugs:
-//	Mixxx complains about an undefined variable on 1st load of the mapping (ignore it, then restart Mixxx)
-//	Each slide/knob needs to be moved on Mixxx startup to match levels with the Mixxx UI
-//
-// 05/26/2012 to 06/27/2012 - Changed by Darío José Freije <dario2004@gmail.com>
-//
-//	Almost all work like expected. Resume and Particularities:
-//
-// ************* Script now is Only for 1.11.0 and above *************
-//
-//	Delete + Effect: Brake Effect (maintain pressed).
-//			 Flanger Delay (2nd knob of effect section): Adjust the speed of Brake.
-//
-//	Delete + Hotcues: Clear Hotcues (First press Delete, then Hotcue).
-//	Delete + Reloop:  Clear Loop.
-//	Delete + Manual:  Set Quantize ON (for best manual loop) or OFF.
-//	Delete + Sync: 	  Set Pitch to Zero.
-//
-// 	Load track: 	Only if the track is paused. Put the pitch in 0 at load.
-//
-//  	Gain: 	The 3rd knob of the "effect" section is "Gain" (up to clip).
-//
-//	Effect:	Flanger. 1st and 2nd knob modify Depth and Delay.
-//
-//	Cue: 	Don't set Cue accidentally at the end of the song (return to the latest cue).
-//		LED ON when stopped. LED OFF when playing.
-//		LED Blink at Beat time in the ultimates 30 seconds of song.
-//
-// 	Stutter: Adjust BeatGrid in the correct place (useful to sync well).
-//		 LED Blink at each Beat of the grid.
-//
-//	Sync:	If the other deck is stopped, only sync tempo (not phase).
-//		LED Blink at Clip Gain (Peak indicator).
-//
-// 	Pitch: 	Up, Up; Down, Down. Pitch slide are inverted, to match with the screen (otherwise is very confusing).
-//		Soft-takeover to prevent sudden wide parameter changes when the on-screen control diverges from a hardware control.
-//		The control will have no effect until the position is close to that of the software,
-//		at which point it will take over and operate as usual.
-//
-// 	Auto Loop (LED ON): 	Active at program Start.
-//				"1 Bar" button: Active an Instant 4 beat Loop. Press again to exit loop.
-//
-//	Scratch:
-//	In Stop mode, with Scratch OFF or ON: 	Scratch at touch, and Stop moving when the wheel stop moving.
-//	In Play mode, with Scratch OFF: 	Only Pitch bend.
-// 	In Play mode, with Scratch ON: 		Scratch at touch and, in Backwards Stop Scratch when the wheel stop moving for 20ms -> BACKSPIN EFFECT!!!!.
-//						In Fordward Stop Scratch when the touch is released > Play Immediately (without breaks for well mix).
-//						Border of the wheels: Pitch Bend.
-//
-
-
-function NumarkMixTrackPro() {}
-
-NumarkMixTrackPro.init = function(id) {	// called when the MIDI device is opened & set up
-	NumarkMixTrackPro.id = id;	// Store the ID of this device for later use
-
-	NumarkMixTrackPro.directoryMode = false;
-	NumarkMixTrackPro.scratchMode = [false, false];
-	NumarkMixTrackPro.manualLoop = [true, true];
-	NumarkMixTrackPro.deleteKey = [false, false];
-	NumarkMixTrackPro.isKeyLocked = [0, 0];
-	NumarkMixTrackPro.touch = [false, false];
-	NumarkMixTrackPro.scratchTimer = [-1, -1];
-
-	NumarkMixTrackPro.leds = [
-		// Common
-		{ "directory": 0x73, "file": 0x72 },
-		// Deck 1
-		{ "rate": 0x70, "scratchMode": 0x48, "manualLoop": 0x61,
-		"loop_start_position": 0x53, "loop_end_position": 0x54, "reloop_exit": 0x55,
-		"deleteKey" : 0x59, "hotCue1" : 0x5a,"hotCue2" : 0x5b,"hotCue3" :  0x5c,
-		"stutter" : 0x4a, "Cue" : 0x33, "sync" : 0x40
-		},
-		// Deck 2
-		{ "rate": 0x71, "scratchMode": 0x50, "manualLoop": 0x62,
-		"loop_start_position": 0x56, "loop_end_position": 0x57, "reloop_exit": 0x58,
-		"deleteKey" : 0x5d, "hotCue1" : 0x5e, "hotCue2" : 0x5f, "hotCue3" :  0x60,
-		"stutter" : 0x4c, "Cue" : 0x3c, "sync" : 0x47
-		 }
-	];
-
-	NumarkMixTrackPro.ledTimers = {};
-
-	NumarkMixTrackPro.LedTimer = function(id, led, count, state){
-		this.id = id;
-		this.led = led;
-		this.count = count;
-		this.state = state;
-	}
-
-	for (i=0x30; i<=0x73; i++) midi.sendShortMsg(0x90, i, 0x00); 	// Turn off all the lights
-
-	NumarkMixTrackPro.hotCue = {
-			//Deck 1
-			0x5a:"1", 0x5b:"2", 0x5c:"3",
-			//Deck 2
-			0x5e: "1", 0x5f:"2", 0x60:"3"
-			};
-
-	//Add event listeners
-	for (var i=1; i<3; i++){
-		for (var x=1; x<4; x++){
-			engine.connectControl("[Channel" + i +"]", "hotcue_"+ x +"_enabled", "NumarkMixTrackPro.onHotCueChange");
-		}
-		NumarkMixTrackPro.setLoopMode(i, false);
-	}
-
-	NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[0]["file"], true);
-
-
-// Enable soft-takeover for Pitch slider
-
-	engine.softTakeover("[Channel1]", "rate", true);
-	engine.softTakeover("[Channel2]", "rate", true);
-
-
-// Clipping LED
-	engine.connectControl("[Channel1]","peak_indicator","NumarkMixTrackPro.Channel1Clip");
-	engine.connectControl("[Channel2]","peak_indicator","NumarkMixTrackPro.Channel2Clip");
-
-// Stutter beat light
-	engine.connectControl("[Channel1]","beat_active","NumarkMixTrackPro.Stutter1Beat");
-	engine.connectControl("[Channel2]","beat_active","NumarkMixTrackPro.Stutter2Beat");
-
-
-}
-
-
-NumarkMixTrackPro.Channel1Clip = function (value) {
-	NumarkMixTrackPro.clipLED(value,NumarkMixTrackPro.leds[1]["sync"]);
-
-}
-
-NumarkMixTrackPro.Channel2Clip = function (value) {
-	NumarkMixTrackPro.clipLED(value,NumarkMixTrackPro.leds[2]["sync"]);
-
-}
-
-NumarkMixTrackPro.Stutter1Beat = function (value) {
-
-	var secondsBlink = 30;
-    	var secondsToEnd = engine.getValue("[Channel1]", "duration") * (1-engine.getValue("[Channel1]", "playposition"));
-
-	if (secondsToEnd < secondsBlink && secondsToEnd > 1 && engine.getValue("[Channel1]", "play")) { // The song is going to end
-
-		NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[1]["Cue"], value);
-	}
-	NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[1]["stutter"], value);
-
-}
-
-NumarkMixTrackPro.Stutter2Beat = function (value) {
-
-	var secondsBlink = 30;
-    	var secondsToEnd = engine.getValue("[Channel2]", "duration") * (1-engine.getValue("[Channel2]", "playposition"));
-
-	if (secondsToEnd < secondsBlink && secondsToEnd > 1 && engine.getValue("[Channel2]", "play")) { // The song is going to end
-
-		NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[2]["Cue"], value);
-	}
-
-	NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[2]["stutter"], value);
-
-}
-
-NumarkMixTrackPro.clipLED = function (value, note) {
-
-	if (value>0) NumarkMixTrackPro.flashLED(note, 1);
-
-}
-
-NumarkMixTrackPro.shutdown = function(id) {	// called when the MIDI device is closed
-
-	// First Remove event listeners
-	for (var i=1; i<2; i++){
-		for (var x=1; x<4; x++){
-			engine.connectControl("[Channel" + i +"]", "hotcue_"+ x +"_enabled", "NumarkMixTrackPro.onHotCueChange", true);
-		}
-		NumarkMixTrackPro.setLoopMode(i, false);
-	}
-
-	var lowestLED = 0x30;
-	var highestLED = 0x73;
-	for (var i=lowestLED; i<=highestLED; i++) {
-		NumarkMixTrackPro.setLED(i, false);	// Turn off all the lights
-	}
-
-}
-
-NumarkMixTrackPro.samplesPerBeat = function(group) {
-	// FIXME: Get correct samplerate and channels for current deck
-	var sampleRate = 44100;
-	var channels = 2;
-	var bpm = engine.getValue(group, "file_bpm");
-	return channels * sampleRate * 60 / bpm;
-}
-
-NumarkMixTrackPro.groupToDeck = function(group) {
-
-	var matches = group.match(/^\[Channel(\d+)\]$/);
-
-	if (matches == null) {
-		return -1;
-	} else {
-		return matches[1];
-	}
-
-}
-
-NumarkMixTrackPro.setLED = function(value, status) {
-
-	status = status ? 0x64 : 0x00;
-	midi.sendShortMsg(0x90, value, status);
-}
-
-NumarkMixTrackPro.flashLED = function (led, veces){
-	var ndx = Math.random();
-	var id = engine.beginTimer(120, NumarkMixTrackPro.doFlash(ndx, veces));
-	NumarkMixTrackPro.ledTimers[ndx] =  new NumarkMixTrackPro.LedTimer(id, led, 0, false);
-}
-
-NumarkMixTrackPro.doFlash = function(ndx, veces){
-	var ledTimer = NumarkMixTrackPro.ledTimers[ndx];
-
-	if (!ledTimer) return;
-
-	if (ledTimer.count > veces){ // how many times blink the button
-		engine.stopTimer(ledTimer.id);
-		delete NumarkMixTrackPro.ledTimers[ndx];
-	} else{
-		ledTimer.count++;
-		ledTimer.state = !ledTimer.state;
-		NumarkMixTrackPro.setLED(ledTimer.led, ledTimer.state);
-	}
-}
-
-NumarkMixTrackPro.selectKnob = function(channel, control, value, status, group) {
-	if (value > 63) {
-		value = value - 128;
-	}
-	if (NumarkMixTrackPro.directoryMode) {
-		if (value > 0) {
-			for (var i = 0; i < value; i++) {
-				engine.setValue(group, "SelectNextPlaylist", 1);
-			}
-		} else {
-			for (var i = 0; i < -value; i++) {
-				engine.setValue(group, "SelectPrevPlaylist", 1);
-			}
-		}
-	} else {
-		engine.setValue(group, "SelectTrackKnob", value);
-
-	}
-}
-
-NumarkMixTrackPro.LoadTrack = function(channel, control, value, status, group) {
-
-	// Load the selected track in the corresponding deck only if the track is paused
-
-	if(value && engine.getValue(group, "play") != 1)
-	{
-		engine.setValue(group, "LoadSelectedTrack", 1);
-
-		// cargar el tema con el pitch en 0
-		engine.softTakeover(group, "rate", false);
-		engine.setValue(group, "rate", 0);
-		engine.softTakeover(group, "rate", true);
-	}
-	else engine.setValue(group, "LoadSelectedTrack", 0);
-
-}
-
-NumarkMixTrackPro.flanger = function(channel, control, value, status, group) {
-
-// 	if (!value) return;
-
-	var deck = NumarkMixTrackPro.groupToDeck(group);
-
-	var speed = 1;
-
-	if(NumarkMixTrackPro.deleteKey[deck-1]){
-
-	// Delete + Effect = Brake
-
-//	print ("Delay: " + engine.getValue("[Flanger]","lfoDelay"));
-
-		if (engine.getValue("[Flanger]","lfoDelay") < 5026) {
-
-			speed = engine.getValue("[Flanger]","lfoDelay") / 5025;
-
-			if (speed < 0) speed = 0;
-
-		} else {
-
-			speed = (engine.getValue("[Flanger]","lfoDelay") - 5009)/ 16,586666667
-
-			if (speed > 300) speed = 300;
-		}
-
-//	print ("Speed: " + speed);
-
-		engine.brake(deck, value, speed);
-
-		if (!value) NumarkMixTrackPro.toggleDeleteKey(channel, control, 1, status, group);
-
-	} else {
-		if (!value) return;
-		if (engine.getValue(group, "flanger")) {
-			engine.setValue(group, "flanger", 0);
-		}else{
-			engine.setValue(group, "flanger", 1);
-		}
-	}
-
-}
-
-
-NumarkMixTrackPro.cuebutton = function(channel, control, value, status, group) {
-
-
-	// Don't set Cue accidentally at the end of the song
-	if (engine.getValue(group, "playposition") <= 0.97) {
-			engine.setValue(group, "cue_default", value ? 1 : 0);
-	} else {
-		engine.setValue(group, "cue_preview", value ? 1 : 0);
-	}
-
-}
-
-NumarkMixTrackPro.beatsync = function(channel, control, value, status, group) {
-
-	var deck = NumarkMixTrackPro.groupToDeck(group);
-
-	if(NumarkMixTrackPro.deleteKey[deck-1]){
-
-		// Delete + SYNC = vuelve pitch a 0
-		engine.softTakeover(group, "rate", false);
-		engine.setValue(group, "rate", 0);
-		engine.softTakeover(group, "rate", true);
-
-		NumarkMixTrackPro.toggleDeleteKey(channel, control, value, status, group);
-
-	} else {
-
-			if (deck == 1) {
-				// si la otra deck esta en stop, sincronizo sólo el tempo (no el golpe)
-				if(!engine.getValue("[Channel2]", "play")) {
-					engine.setValue(group, "beatsync_tempo", value ? 1 : 0);
-				} else {
-						engine.setValue(group, "beatsync", value ? 1 : 0);
-					}
-			}
-
-			if (deck == 2) {
-				// si la otra deck esta en stop, sincronizo sólo el tempo (no el golpe)
-				if(!engine.getValue("[Channel1]", "play")) {
-					engine.setValue(group, "beatsync_tempo", value ? 1 : 0);
-				} else {
-						engine.setValue(group, "beatsync", value ? 1 : 0);
-					}
-			}
-		}
-}
-
-
-NumarkMixTrackPro.playbutton = function(channel, control, value, status, group) {
-
-	if (!value) return;
-
-	var deck = NumarkMixTrackPro.groupToDeck(group);
-
-	if (engine.getValue(group, "play")) {
-		engine.setValue(group, "play", 0);
-	}else{
-		engine.setValue(group, "play", 1);
-	}
-
-}
-
-
-NumarkMixTrackPro.loopIn = function(channel, control, value, status, group) {
-	var deck = NumarkMixTrackPro.groupToDeck(group);
-
-	if (NumarkMixTrackPro.manualLoop[deck-1]){
-		if (!value) return;
-		// Act like the Mixxx UI
-		engine.setValue(group, "loop_in", status?1:0);
-		return;
-	}
-
-	// Auto Loop: 1/2 loop size
-	var start = engine.getValue(group, "loop_start_position");
-	var end = engine.getValue(group, "loop_end_position");
-	if (start<0 || end<0) {
-		NumarkMixTrackPro.flashLED(NumarkMixTrackPro.leds[deck]["loop_start_position"], 4);
-		return;
-	}
-
-	if (value){
-		var start = engine.getValue(group, "loop_start_position");
-		var end = engine.getValue(group, "loop_end_position");
-		var len = (end - start) / 2;
-		engine.setValue(group, "loop_end_position", start + len);
-		NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[deck]["loop_start_position"], true);
-	} else {
-		NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[deck]["loop_start_position"], false);
-	}
-}
-
-NumarkMixTrackPro.loopOut = function(channel, control, value, status, group) {
-	var deck = NumarkMixTrackPro.groupToDeck(group);
-
-	if (!value) return;
-
-	if (NumarkMixTrackPro.manualLoop[deck-1]){
-		// Act like the Mixxx UI
-		engine.setValue(group, "loop_out", status?1:0);
-		return;
-	}
-
-	var isLoopActive = engine.getValue(group, "loop_enabled");
-
-	// Set a 4 beat auto loop or exit the loop
-
-	if(!isLoopActive){
-		engine.setValue(group,"beatloop_4",1);
-	}else{
-		engine.setValue(group,"beatloop_4",0);
-	}
-
-}
-
-NumarkMixTrackPro.repositionHack = function(group, oldPosition){
-	// see if the value has been updated
-	if (engine.getValue(group, "loop_start_position")==oldPosition){
-		if (NumarkMixTrackPro.hackCount[group]++ < 9){
-			engine.beginTimer(20, "NumarkMixTrackPro.repositionHack('" + group + "', " + oldPosition + ")", true);
-		} else {
-			var deck = NumarkMixTrackPro.groupToDeck(group);
-			NumarkMixTrackPro.flashLED(NumarkMixTrackPro.leds[deck]["loop_start_position"], 4);
-		}
-		return;
-	}
-	var bar = NumarkMixTrackPro.samplesPerBeat(group);
-	var start = engine.getValue(group, "loop_start_position");
-	engine.setValue(group,"loop_end_position", start + bar);
-}
-
-NumarkMixTrackPro.reLoop = function(channel, control, value, status, group) {
-	var deck = NumarkMixTrackPro.groupToDeck(group);
-
-	if (NumarkMixTrackPro.manualLoop[deck-1]){
-		// Act like the Mixxx UI (except for working delete)
-		if (!value) return;
-		if (NumarkMixTrackPro.deleteKey[deck-1]){
-			engine.setValue(group, "reloop_exit", 0);
-			engine.setValue(group, "loop_start_position", -1);
-			engine.setValue(group, "loop_end_position", -1);
-			NumarkMixTrackPro.toggleDeleteKey(channel, control, value, status, group);
-		} else {
-			engine.setValue(group, "reloop_exit", status?1:0);
-		}
-		return;
-	}
-
-	// Auto Loop: Double Loop Size
-	var start = engine.getValue(group, "loop_start_position");
-	var end = engine.getValue(group, "loop_end_position");
-	if (start<0 || end<0) {
-		NumarkMixTrackPro.flashLED(NumarkMixTrackPro.leds[deck]["reloop_exit"], 4);
-		return;
-	}
-
-	if (value){
-		var len = (end - start) * 2;
-		engine.setValue(group, "loop_end_position", start + len);
-		NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[deck]["reloop_exit"], true);
-	} else {
-		NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[deck]["reloop_exit"], false);
-	}
-}
-
-NumarkMixTrackPro.setLoopMode = function(deck, manual) {
-
-	NumarkMixTrackPro.manualLoop[deck-1] = manual;
-	NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[deck]["manualLoop"], !manual);
-	engine.connectControl("[Channel" + deck + "]", "loop_start_position", "NumarkMixTrackPro.onLoopChange", !manual);
-	engine.connectControl("[Channel" + deck + "]", "loop_end_position", "NumarkMixTrackPro.onLoopChange", !manual);
-	engine.connectControl("[Channel" + deck + "]", "loop_enabled", "NumarkMixTrackPro.onReloopExitChange", !manual);
-	engine.connectControl("[Channel" + deck + "]", "loop_enabled", "NumarkMixTrackPro.onReloopExitChangeAuto", manual);
-
-	var group = "[Channel" + deck + "]"
-	if (manual){
-		NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[deck]["loop_start_position"], engine.getValue(group, "loop_start_position")>-1);
-		NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[deck]["loop_end_position"], engine.getValue(group, "loop_end_position")>-1);
-		NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[deck]["reloop_exit"], engine.getValue(group, "loop_enabled"));
-	}else{
-		NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[deck]["loop_start_position"], false);
-		NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[deck]["loop_end_position"], engine.getValue(group, "loop_enabled"));
-		NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[deck]["reloop_exit"], false);
-	}
-}
-
-NumarkMixTrackPro.toggleManualLooping = function(channel, control, value, status, group) {
-	if (!value) return;
-
-	var deck = NumarkMixTrackPro.groupToDeck(group);
-
-	if(NumarkMixTrackPro.deleteKey[deck-1]){
-		// activar o desactivar quantize
-
-		if (engine.getValue(group, "quantize")) {
-			engine.setValue(group, "quantize", 0);
-		}else{
-			engine.setValue(group, "quantize", 1);
-		}
-
-		NumarkMixTrackPro.toggleDeleteKey(channel, control, value, status, group);
-	} else {
-
-		NumarkMixTrackPro.setLoopMode(deck, !NumarkMixTrackPro.manualLoop[deck-1]);
-	}
-}
-
-NumarkMixTrackPro.onLoopChange = function(value, group, key){
-	var deck = NumarkMixTrackPro.groupToDeck(group);
-	NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[deck][key], value>-1? true : false);
-}
-
-NumarkMixTrackPro.onReloopExitChange = function(value, group, key){
-	var deck = NumarkMixTrackPro.groupToDeck(group);
-	NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[deck]['reloop_exit'], value);
-}
-
-NumarkMixTrackPro.onReloopExitChangeAuto = function(value, group, key){
-	var deck = NumarkMixTrackPro.groupToDeck(group);
-	NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[deck]['loop_end_position'], value);
-}
-
-// Stutters adjust BeatGrid
-NumarkMixTrackPro.playFromCue = function(channel, control, value, status, group) {
-
-	var deck = NumarkMixTrackPro.groupToDeck(group);
-
-	if (engine.getValue(group, "beats_translate_curpos")){
-
-		engine.setValue(group, "beats_translate_curpos", 0);
-		NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[deck]["stutter"], 0);
-	}else{
-		engine.setValue(group, "beats_translate_curpos", 1);
-		NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[deck]["stutter"], 1);
-	}
-
-}
-
-NumarkMixTrackPro.pitch = function(channel, control, value, status, group) {
-	var deck = NumarkMixTrackPro.groupToDeck(group);
-
-	var pitch_value = 0;
-
-	if (value < 64) pitch_value = (value-64) /64;
-	if (value > 64) pitch_value = (value-64) /63;
-
-	engine.setValue("[Channel"+deck+"]","rate",pitch_value);
-}
-
-
-NumarkMixTrackPro.jogWheel = function(channel, control, value, status, group) {
-	var deck = NumarkMixTrackPro.groupToDeck(group);
-
-// 	if (!NumarkMixTrackPro.touch[deck-1] && !engine.getValue(group, "play")) return;
-
-	var adjustedJog = parseFloat(value);
-	var posNeg = 1;
-	if (adjustedJog > 63) {	// Counter-clockwise
-		posNeg = -1;
-		adjustedJog = value - 128;
-	}
-
-	if (engine.getValue(group, "play")) {
-
-		if (NumarkMixTrackPro.scratchMode[deck-1] && posNeg == -1 && !NumarkMixTrackPro.touch[deck-1]) {
-
-			if (NumarkMixTrackPro.scratchTimer[deck-1] != -1) engine.stopTimer(NumarkMixTrackPro.scratchTimer[deck-1]);
-			NumarkMixTrackPro.scratchTimer[deck-1] = engine.beginTimer(20, () => {NumarkMixTrackPro.jogWheelStopScratch(deck); }, true);
-		}
-
-    } else { // stop scratching
-
-		if (!NumarkMixTrackPro.touch[deck-1]){
-
-			if (NumarkMixTrackPro.scratchTimer[deck-1] != -1) engine.stopTimer(NumarkMixTrackPro.scratchTimer[deck-1]);
-			NumarkMixTrackPro.scratchTimer[deck-1] = engine.beginTimer(20, () => { NumarkMixTrackPro.jogWheelStopScratch(); }, true);
-		}
-
-	}
-
-	engine.scratchTick(deck, adjustedJog);
-
-	if (engine.getValue(group,"play")) {
-		var gammaInputRange = 13;	// Max jog speed
-		var maxOutFraction = 0.8;	// Where on the curve it should peak; 0.5 is half-way
-		var sensitivity = 0.5;		// Adjustment gamma
-		var gammaOutputRange = 2;	// Max rate change
-
-		adjustedJog = posNeg * gammaOutputRange * Math.pow(Math.abs(adjustedJog) / (gammaInputRange * maxOutFraction), sensitivity);
-		engine.setValue(group, "jog", adjustedJog);
-	}
-
-}
-
-
-NumarkMixTrackPro.jogWheelStopScratch = function(deck) {
-	NumarkMixTrackPro.scratchTimer[deck-1] = -1;
-	engine.scratchDisable(deck);
-}
-
-NumarkMixTrackPro.wheelTouch = function(channel, control, value, status, group){
-
-	var deck = NumarkMixTrackPro.groupToDeck(group);
-
-	if(!value){
-
-		NumarkMixTrackPro.touch[deck-1]= false;
-
-// 	paro el timer (si no existe da error mmmm) y arranco un nuevo timer.
-// 	Si en 20 milisegundos no se mueve el plato, desactiva el scratch
-
-		if (NumarkMixTrackPro.scratchTimer[deck-1] != -1) engine.stopTimer(NumarkMixTrackPro.scratchTimer[deck-1]);
-
-		NumarkMixTrackPro.scratchTimer[deck-1] = engine.beginTimer(20, () => { NumarkMixTrackPro.jogWheelStopScratch(deck); }, true);
-
-	} else {
-
-		// if playing and scratch mode is disabled, do nothing on press
-		if (!NumarkMixTrackPro.scratchMode[deck-1] && engine.getValue(group, "play")) return;
-
-		if (NumarkMixTrackPro.scratchTimer[deck-1] != -1) engine.stopTimer(NumarkMixTrackPro.scratchTimer[deck-1]);
-
-		// change the 600 value for sensibility
-		engine.scratchEnable(deck, 600, 33+1/3, 1.0/8, (1.0/8)/32);
-
-		NumarkMixTrackPro.touch[deck-1]= true;
-	}
-}
-
-NumarkMixTrackPro.toggleDirectoryMode = function(channel, control, value, status, group) {
-	// Toggle setting and light
-	if (value) {
-		NumarkMixTrackPro.directoryMode = !NumarkMixTrackPro.directoryMode;
-
-		NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[0]["directory"], NumarkMixTrackPro.directoryMode);
-		NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[0]["file"], !NumarkMixTrackPro.directoryMode);
-	}
-}
-
-NumarkMixTrackPro.toggleScratchMode = function(channel, control, value, status, group) {
-	if (!value) return;
-
-	var deck = NumarkMixTrackPro.groupToDeck(group);
-	// Toggle setting and light
-	NumarkMixTrackPro.scratchMode[deck-1] = !NumarkMixTrackPro.scratchMode[deck-1];
-	NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[deck]["scratchMode"], NumarkMixTrackPro.scratchMode[deck-1]);
-}
-
-
-NumarkMixTrackPro.onHotCueChange = function(value, group, key){
-	var deck = NumarkMixTrackPro.groupToDeck(group);
-	var hotCueNum = key[7];
-	NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[deck]["hotCue" + hotCueNum], value ? true : false);
-}
-
-NumarkMixTrackPro.changeHotCue = function(channel, control, value, status, group){
-
-	var deck = NumarkMixTrackPro.groupToDeck(group);
-	var hotCue = NumarkMixTrackPro.hotCue[control];
-
-	// onHotCueChange called automatically
-	if(NumarkMixTrackPro.deleteKey[deck-1]){
-		if (engine.getValue(group, "hotcue_" + hotCue + "_enabled")){
-			engine.setValue(group, "hotcue_" + hotCue + "_clear", 1);
-		}
-		NumarkMixTrackPro.toggleDeleteKey(channel, control, value, status, group);
-	} else {
-		if (value) {
-			engine.setValue(group, "hotcue_" + hotCue + "_activate", 1);
-
-		}else{
-
-			engine.setValue(group, "hotcue_" + hotCue + "_activate", 0);
-		}
-	}
-}
-
-
-NumarkMixTrackPro.toggleDeleteKey = function(channel, control, value, status, group){
-	if (!value) return;
-
-	var deck = NumarkMixTrackPro.groupToDeck(group);
-	NumarkMixTrackPro.deleteKey[deck-1] = !NumarkMixTrackPro.deleteKey[deck-1];
-	NumarkMixTrackPro.setLED(NumarkMixTrackPro.leds[deck]["deleteKey"], NumarkMixTrackPro.deleteKey[deck-1]);
-}
+// SCRATCH
+//   Press:              switch the jog wheel between scratching and nudging the
+//                       tempo while the deck plays. Same as "scratch" on screen.
+//   Hold + jog wheel:   skip through the song in whole bars. The faster the
+//                       wheel turns, the further each skip goes.
+// Jog wheel
+//   Playing, light on:  touch the top to scratch; the edge nudges the tempo.
+//   Playing, light off: nudges the tempo, for mixing by hand.
+//   Paused:             touch the top to find a spot by ear.
+// BROWSE
+//   Turn:               move through the list that is lit, FOLDER or FILE.
+//   Press:              open the folder, or load the song on the free deck.
+//   BACK:               go back to the folders, then up a level.
+
+// eslint-disable-next-line no-var
+var NumarkMixTrackPro = {};
+
+NumarkMixTrackPro.useHotCues = false;
+
+// Jog wheel messages in one turn of the wheel; lower scratches faster.
+NumarkMixTrackPro.ticksPerTurn = 600;
+// Hold SCRATCH: this many skips in one turn. How far each goes depends on how
+// quickly it follows the last one (milliseconds, beats).
+NumarkMixTrackPro.skipsPerTurn = 12;
+NumarkMixTrackPro.skipSizes = [[70, 32], [130, 16], [Infinity, 4]];
+// A wheel that was let go counts as stopped after this many milliseconds.
+NumarkMixTrackPro.coastTime = 30;
+
+NumarkMixTrackPro.focus = {none: 0, sidebar: 2, tracks: 3, searchMenu: 6};
+NumarkMixTrackPro.firstLight = 0x30;
+NumarkMixTrackPro.lastLight = 0x73;
+
+NumarkMixTrackPro.init = function() {
+    this.connections = [];
+    this.decks = {};
+    this.lastEffectStep = 0;
+    this.allLightsOff();
+
+    this.addDeck(1, {
+        play: 0x3b, cue: 0x33, sync: 0x40, stutter: 0x4a, pfl: 0x65, keylock: 0x51, effect: 0x63,
+        scratch: 0x48, pitchCentre: 0x70, loopMode: 0x61, loopIn: 0x53, loopOut: 0x54, reloop: 0x55,
+        pads: [0x5a, 0x5b, 0x5c],
+    });
+    this.addDeck(2, {
+        play: 0x42, cue: 0x3c, sync: 0x47, stutter: 0x4c, pfl: 0x66, keylock: 0x52, effect: 0x64,
+        scratch: 0x50, pitchCentre: 0x71, loopMode: 0x62, loopIn: 0x56, loopOut: 0x57, reloop: 0x58,
+        pads: [0x5e, 0x5f, 0x60],
+    });
+
+    if (!this.useHotCues) {
+        this.light("[Skin]", "show_maximized_library", 0x59);
+        this.light("[Channel1]", "quantize", 0x5d);
+    }
+    this.connect("[Library]", "focused_widget", (value) => {
+        this.setLight(0x73, value === this.focus.sidebar);
+        this.setLight(0x72, value !== this.focus.sidebar);
+    });
+};
+
+NumarkMixTrackPro.shutdown = function() {
+    this.connections.forEach((connection) => connection.disconnect());
+    this.connections = [];
+    Object.values(this.decks).forEach((deck) => this.stopScratch(deck));
+    this.allLightsOff();
+};
+
+NumarkMixTrackPro.addDeck = function(number, notes) {
+    const group = `[Channel${number}]`;
+    const deck = {
+        number: number,
+        group: group,
+        notes: notes,
+        autoLoop: true,
+        touched: false,
+        scratching: false,
+        coastTimer: 0,
+        lastTick: 0,
+        lastDirection: 0,
+        scratchHeld: false,
+        usedWhileHeld: false,
+        skipTicks: 0,
+        lastSkip: 0,
+    };
+    this.decks[group] = deck;
+
+    this.light(group, "play_indicator", notes.play);
+    this.light(group, "cue_indicator", notes.cue);
+    this.light(group, "sync_enabled", notes.sync);
+    this.light(group, "beat_active", notes.stutter);
+    this.light(group, "pfl", notes.pfl);
+    this.light(group, "keylock", notes.keylock);
+    this.light(group, "jog_scratch_enabled", notes.scratch);
+    this.light(`[EffectRack1_EffectUnit${number}]`, `group_${group}_enable`, notes.effect);
+    this.connect(group, "rate", (value) => this.setLight(notes.pitchCentre, Math.abs(value) < 0.005));
+    // With a finger on the wheel, starting the deck or switching the mode counts
+    // at once instead of from the next touch.
+    ["play", "jog_scratch_enabled"].forEach((key) => this.connect(group, key, () => this.updateScratch(deck)));
+    ["loop_enabled", "loop_start_position", "loop_end_position"].forEach((key) =>
+        this.connect(group, key, () => this.showLoop(deck)));
+    if (this.useHotCues) {
+        notes.pads.forEach((note, i) => this.light(group, `hotcue_${i + 1}_status`, note));
+    } else {
+        notes.pads.forEach((note, i) =>
+            this.light(`[EqualizerRack1_${group}_Effect1]`, `button_parameter${i + 1}`, note));
+    }
+
+    engine.softTakeover(group, "rate", true);
+};
+
+// Lights
+
+NumarkMixTrackPro.setLight = function(note, on) {
+    midi.sendShortMsg(0x90, note, on ? 0x64 : 0x00);
+};
+
+NumarkMixTrackPro.allLightsOff = function() {
+    for (let note = this.firstLight; note <= this.lastLight; note++) {
+        this.setLight(note, false);
+    }
+};
+
+NumarkMixTrackPro.connect = function(group, key, callback) {
+    const connection = engine.makeConnection(group, key, callback);
+    if (connection) {
+        this.connections.push(connection);
+        connection.trigger();
+    }
+};
+
+NumarkMixTrackPro.light = function(group, key, note) {
+    this.connect(group, key, (value) => this.setLight(note, value > 0));
+};
+
+// Transport
+
+NumarkMixTrackPro.toggle = function(group, key) {
+    engine.setValue(group, key, engine.getValue(group, key) > 0 ? 0 : 1);
+};
+
+NumarkMixTrackPro.play = function(_channel, _control, value, _status, group) {
+    if (value) {
+        this.toggle(group, "play");
+    }
+};
+
+NumarkMixTrackPro.sync = function(_channel, _control, value, _status, group) {
+    if (value) {
+        this.toggle(group, "sync_enabled");
+    }
+};
+
+// Up on the fader is up on the screen, and slower, as printed next to it.
+NumarkMixTrackPro.pitch = function(_channel, _control, value, _status, group) {
+    engine.setValue(group, "rate", value < 64 ? (value - 64) / 64 : (value - 64) / 63);
+};
+
+// EQ KILL (or HOT CUE), VIEW and TICK
+
+NumarkMixTrackPro.pad = function(_channel, control, value, _status, group) {
+    const index = this.decks[group].notes.pads.indexOf(control);
+    if (this.useHotCues) {
+        const key = this.deletePressed ? "clear" : "activate";
+        engine.setValue(group, `hotcue_${index + 1}_${key}`, value ? 1 : 0);
+    } else if (value) {
+        this.toggle(`[EqualizerRack1_${group}_Effect1]`, `button_parameter${index + 1}`);
+    }
+};
+
+NumarkMixTrackPro.viewOrTick = function(_channel, _control, value, _status, group) {
+    if (this.useHotCues) {
+        this.deletePressed = value > 0;
+    } else if (value && group === "[Channel1]") {
+        this.toggle("[Skin]", "show_maximized_library");
+    } else if (value) {
+        // Snap cues and loops to the beat, on both decks.
+        const on = engine.getValue("[Channel1]", "quantize") > 0 ? 0 : 1;
+        engine.setValue("[Channel1]", "quantize", on);
+        engine.setValue("[Channel2]", "quantize", on);
+    }
+};
+
+// Effects
+
+NumarkMixTrackPro.effect = function(_channel, _control, value, _status, group) {
+    if (!value) {
+        return;
+    }
+    const unit = `EffectRack1_EffectUnit${this.decks[group].number}`;
+    this.toggle(`[${unit}]`, `group_${group}_enable`);
+    if (engine.getValue(`[${unit}]`, `group_${group}_enable`) > 0) {
+        // Or the button would light up without anything to hear.
+        engine.setValue(`[${unit}]`, "enabled", 1);
+        engine.setValue(`[${unit}_Effect1]`, "enabled", 1);
+    }
+};
+
+NumarkMixTrackPro.effectSelect = function(_channel, _control, value, _status, group) {
+    // One effect at a time, however fast the knob turns.
+    const now = Date.now();
+    if (now - this.lastEffectStep > 120) {
+        this.lastEffectStep = now;
+        engine.setValue(group, "effect_selector", value < 64 ? 1 : -1);
+    }
+};
+
+// Loops. With the MANUAL light on the buttons do what is printed in red.
+
+NumarkMixTrackPro.showLoop = function(deck) {
+    const enabled = engine.getValue(deck.group, "loop_enabled") > 0;
+    const isSet = (key) => engine.getValue(deck.group, key) >= 0;
+    this.setLight(deck.notes.loopMode, deck.autoLoop);
+    this.setLight(deck.notes.loopIn, !deck.autoLoop && isSet("loop_start_position"));
+    this.setLight(deck.notes.loopOut, deck.autoLoop ? enabled : isSet("loop_end_position"));
+    this.setLight(deck.notes.reloop, !deck.autoLoop && enabled);
+};
+
+NumarkMixTrackPro.loopMode = function(_channel, _control, value, _status, group) {
+    if (value) {
+        const deck = this.decks[group];
+        deck.autoLoop = !deck.autoLoop;
+        this.showLoop(deck);
+    }
+};
+
+NumarkMixTrackPro.loopIn = function(_channel, _control, value, _status, group) {
+    engine.setValue(group, this.decks[group].autoLoop ? "loop_halve" : "loop_in", value ? 1 : 0);
+};
+
+NumarkMixTrackPro.loopOut = function(_channel, _control, value, _status, group) {
+    if (!this.decks[group].autoLoop) {
+        engine.setValue(group, "loop_out", value ? 1 : 0);
+    } else if (value) {
+        const enabled = engine.getValue(group, "loop_enabled") > 0;
+        engine.setValue(group, enabled ? "reloop_toggle" : "beatloop_4_activate", 1);
+        engine.setValue(group, enabled ? "reloop_toggle" : "beatloop_4_activate", 0);
+    }
+};
+
+NumarkMixTrackPro.reloop = function(_channel, _control, value, _status, group) {
+    engine.setValue(group, this.decks[group].autoLoop ? "loop_double" : "reloop_toggle", value ? 1 : 0);
+};
+
+// Jog wheel
+
+NumarkMixTrackPro.scratchButton = function(_channel, _control, value, _status, group) {
+    const deck = this.decks[group];
+    if (value) {
+        deck.scratchHeld = true;
+        deck.usedWhileHeld = false;
+        deck.skipTicks = 0;
+        this.stopScratch(deck);
+    } else if (deck.scratchHeld) {
+        deck.scratchHeld = false;
+        if (!deck.usedWhileHeld) {
+            this.toggle(group, "jog_scratch_enabled");
+        }
+        this.updateScratch(deck);
+    }
+};
+
+NumarkMixTrackPro.wheelTouch = function(_channel, _control, value, _status, group) {
+    const deck = this.decks[group];
+    deck.touched = value > 0;
+    if (deck.touched) {
+        this.updateScratch(deck);
+    } else if (deck.scratching) {
+        // A backspin runs on until the wheel stops. Forward, the song has to
+        // pick up at once, or it would be late for the mix.
+        const spinning = Date.now() - deck.lastTick < this.coastTime;
+        const playing = engine.getValue(group, "play") > 0;
+        if (spinning && (!playing || deck.lastDirection < 0)) {
+            this.coast(deck);
+        } else {
+            this.stopScratch(deck);
+        }
+    }
+};
+
+NumarkMixTrackPro.wheelTurn = function(_channel, _control, value, _status, group) {
+    const deck = this.decks[group];
+    const ticks = value < 64 ? value : value - 128;
+    deck.lastTick = Date.now();
+    deck.lastDirection = Math.sign(ticks);
+
+    if (deck.scratchHeld) {
+        this.skip(deck, ticks);
+    } else if (deck.scratching) {
+        engine.scratchTick(deck.number, ticks);
+        if (!deck.touched) {
+            this.coast(deck);
+        }
+    } else if (engine.getValue(group, "play") > 0) {
+        // Nudge the tempo: gentle, and flattening out when the wheel spins fast.
+        engine.setValue(group, "jog", Math.sign(ticks) * 2 * Math.sqrt(Math.abs(ticks) / 10.4));
+    } else {
+        engine.setValue(group, "jog", ticks * 0.1);
+    }
+};
+
+NumarkMixTrackPro.updateScratch = function(deck) {
+    if (!deck.touched || deck.scratchHeld) {
+        return;
+    }
+    if (engine.getValue(deck.group, "play") > 0 && !(engine.getValue(deck.group, "jog_scratch_enabled") > 0)) {
+        this.stopScratch(deck);
+    } else if (!deck.scratching || deck.coastTimer) {
+        this.startScratch(deck);
+    }
+};
+
+NumarkMixTrackPro.startScratch = function(deck) {
+    this.stopCoasting(deck);
+    deck.scratching = true;
+    engine.scratchEnable(deck.number, this.ticksPerTurn, 100 / 3, 1 / 8, 1 / 256);
+};
+
+NumarkMixTrackPro.stopScratch = function(deck) {
+    this.stopCoasting(deck);
+    if (deck.scratching) {
+        deck.scratching = false;
+        engine.scratchDisable(deck.number);
+    }
+};
+
+NumarkMixTrackPro.coast = function(deck) {
+    this.stopCoasting(deck);
+    deck.coastTimer = engine.beginTimer(this.coastTime, () => {
+        deck.coastTimer = 0;
+        this.stopScratch(deck);
+    }, true);
+};
+
+NumarkMixTrackPro.stopCoasting = function(deck) {
+    if (deck.coastTimer) {
+        engine.stopTimer(deck.coastTimer);
+        deck.coastTimer = 0;
+    }
+};
+
+NumarkMixTrackPro.skip = function(deck, ticks) {
+    deck.usedWhileHeld = true;
+    // Turning back starts a new skip right away.
+    if (Math.sign(ticks) !== Math.sign(deck.skipTicks)) {
+        deck.skipTicks = 0;
+    }
+    deck.skipTicks += ticks;
+    if (Math.abs(deck.skipTicks) < this.ticksPerTurn / this.skipsPerTurn) {
+        return;
+    }
+    const direction = Math.sign(deck.skipTicks);
+    const now = Date.now();
+    const size = this.skipSizes.find(([time]) => now - deck.lastSkip < time);
+    deck.skipTicks = 0;
+    deck.lastSkip = now;
+    this.jump(deck.group, direction * size[1]);
+};
+
+NumarkMixTrackPro.jump = function(group, beats) {
+    const duration = engine.getValue(group, "duration");
+    if (duration <= 0) {
+        return;
+    }
+    const bpm = engine.getValue(group, "file_bpm");
+    const position = engine.getValue(group, "playposition");
+    const target = position + beats * 60 / (bpm || 120) / duration;
+    if (engine.getValue(group, "loop_enabled") > 0) {
+        // Leave the loop, or the jump would move the loop along.
+        engine.setValue(group, "reloop_toggle", 1);
+        engine.setValue(group, "reloop_toggle", 0);
+    }
+    if (target <= 0) {
+        engine.setValue(group, "playposition", 0);
+    } else if (target < 0.995) {
+        // Songs without a beat grid can't jump by beats.
+        engine.setValue(group, bpm > 0 ? "beatjump" : "playposition", bpm > 0 ? beats : target);
+    }
+};
+
+// Library
+
+NumarkMixTrackPro.browse = function(_channel, _control, value) {
+    const steps = value < 64 ? value : value - 128;
+    const focus = engine.getValue("[Library]", "focused_widget");
+    if (focus >= this.focus.sidebar && focus <= this.focus.searchMenu) {
+        engine.setValue("[Library]", "MoveVertical", steps);
+    } else {
+        engine.setValue("[Library]", "focused_widget", this.focus.tracks);
+        engine.setValue("[Playlist]", "SelectTrackKnob", steps);
+    }
+};
+
+NumarkMixTrackPro.browsePress = function(_channel, _control, value) {
+    if (!value) {
+        return;
+    }
+    if (engine.getValue("[Library]", "focused_widget") === this.focus.none) {
+        engine.setValue("[Playlist]", "LoadSelectedIntoFirstStopped", 1);
+    } else {
+        engine.setValue("[Library]", "GoToItem", 1);
+    }
+};
+
+NumarkMixTrackPro.back = function(_channel, _control, value) {
+    if (!value) {
+        return;
+    }
+    if (engine.getValue("[Library]", "focused_widget") === this.focus.sidebar) {
+        engine.setValue("[Library]", "MoveLeft", 1);
+    } else {
+        engine.setValue("[Library]", "focused_widget", this.focus.sidebar);
+    }
+};

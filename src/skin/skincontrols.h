@@ -19,4 +19,9 @@ class SkinControls {
     ControlPushButton m_showSettings;
     ControlPushButton m_showSpinnies;
     ControlPushButton m_showVinylControl;
+
+    // What the jog wheel does while a deck plays: scratch, or nudge the tempo.
+    // Shared by the deck's on-screen button and the controller mapping.
+    ControlPushButton m_jogScratch1;
+    ControlPushButton m_jogScratch2;
 };

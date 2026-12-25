@@ -21,7 +21,7 @@ class LibraryScannerDlg : public QDialog {
     void slotUpdateSubstitute(const QString& path);
     void slotCancel();
     void slotScanFinished();
-    void slotScanStarted();
+    void slotScanStarted(bool quiet);
 
   signals:
     void scanCancelled();

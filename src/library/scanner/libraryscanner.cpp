@@ -107,7 +107,8 @@ LibraryScanner::LibraryScanner(
           m_numRelocatedTracks(0),
           m_pProgressDlg(std::make_unique<LibraryScannerDlg>()),
           m_canceled(false),
-          m_manualScan(true) {
+          m_manualScan(true),
+          m_quietScan(false) {
     // Move LibraryScanner to its own thread so that our signals/slots will
     // queue to our event loop.
     moveToThread(this);
@@ -133,7 +134,9 @@ LibraryScanner::LibraryScanner(
     connect(this,
             &LibraryScanner::scanStarted,
             m_pProgressDlg.get(),
-            &LibraryScannerDlg::slotScanStarted);
+            [this] {
+                m_pProgressDlg->slotScanStarted(m_quietScan);
+            });
     connect(this,
             &LibraryScanner::scanFinished,
             m_pProgressDlg.get(),
@@ -502,6 +505,7 @@ void LibraryScanner::slotFinishUnhashedScan() {
     result.numRediscoveredTracks = numRediscoveredTracks;
     result.tracksTotal = tracksTotal;
     result.autoscan = m_manualScan;
+    result.quiet = m_quietScan;
 
     m_scannerGlobal.clear();
     changeScannerState(FINISHED);
@@ -511,9 +515,10 @@ void LibraryScanner::slotFinishUnhashedScan() {
     emit scanSummary(result);
 }
 
-void LibraryScanner::scan(bool autoscan) {
+void LibraryScanner::scan(bool autoscan, bool quiet) {
     if (changeScannerState(STARTING)) {
         m_manualScan = autoscan;
+        m_quietScan = quiet;
         emit startScan();
     }
 }

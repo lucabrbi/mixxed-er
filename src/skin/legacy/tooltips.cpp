@@ -240,6 +240,10 @@ void Tooltips::addStandardTooltips() {
             << tr("Microphone")
             << tr("Show/hide the Microphone section.");
 
+    add("controls")
+            << tr("Show Extra Deck Controls")
+            << tr("Shows loop in and out, key lock, slip, effect routing, eject and pitch bend.");
+
     add("show_samplers")
             << tr("Sampler")
             << tr("Show/hide the Sampler section.");
@@ -906,6 +910,13 @@ void Tooltips::addStandardTooltips() {
             << tr("Slip Mode")
             << tr("When active, the playback continues muted in the background during a loop, reverse, scratch etc.")
             << tr("Once disabled, the audible playback will resume where the track would have been.");
+
+    add("jog_scratch_enabled")
+            << tr("Scratch")
+            << tr("On: touching the jog wheel scratches the song, also while it plays.")
+            << tr("Off: turning the jog wheel only speeds the song up or slows it down a little, for mixing by hand.")
+            << tr("The SCRATCH button on the controller does the same. "
+                  "Hold it and turn the jog wheel to skip through the song.");
 
     add("track_time")
             << tr("Track Time")

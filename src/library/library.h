@@ -40,6 +40,10 @@ class LibraryExporter;
 } // namespace mixxx
 #endif
 
+namespace mixxx {
+class AutoImport;
+} // namespace mixxx
+
 // A Library class is a container for all the model-side aspects of the library.
 // A library widget can be attached to the Library object by calling bindLibraryWidget.
 class Library: public QObject {
@@ -103,6 +107,9 @@ class Library: public QObject {
     void searchTracksInCollection(const QString& query);
 
     bool requestAddDir(const QString& directory);
+    /// Picks up and analyzes new songs from now on. Returns true if the library
+    /// should be scanned now.
+    bool startAutoImport();
     bool requestRemoveDir(const QString& directory, LibraryRemovalType removalType);
     bool requestRelocateDir(const QString& previousDirectory, const QString& newDirectory);
 
@@ -190,6 +197,7 @@ class Library: public QObject {
     PlaylistFeature* m_pPlaylistFeature;
     CrateFeature* m_pCrateFeature;
     AnalysisFeature* m_pAnalysisFeature;
+    parented_ptr<mixxx::AutoImport> m_pAutoImport;
     BrowseFeature* m_pBrowseFeature;
     QFont m_trackTableFont;
     int m_iTrackTableRowHeight;

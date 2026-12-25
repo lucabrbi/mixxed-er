@@ -1,5 +1,6 @@
 #include "waveform/renderers/allshader/waveformrendermark.h"
 
+#include <QFontMetricsF>
 #include <QPainterPath>
 #include <algorithm>
 #include <cmath>
@@ -18,8 +19,10 @@
 #include "rendergraph/vertexupdaters/texturedvertexupdater.h"
 #include "track/track.h"
 #include "util/colorcomponents.h"
+#include "util/math.h"
 #include "util/roundtopixel.h"
 #include "waveform/renderers/allshader/digitsrenderer.h"
+#include "waveform/renderers/waveformbars.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
 #include "waveform/waveform.h"
 #include "waveform/waveformwidgetfactory.h"
@@ -148,6 +151,9 @@ class WaveformMarkNodeGraphics : public WaveformMark::Graphics {
     std::unique_ptr<rendergraph::BaseNode> m_pNode;
 };
 
+// Play and cue positions that are meant to be on a beat can be slightly off.
+constexpr double kBeatToleranceSamples{500.0};
+
 constexpr float kPlayPosWidth{11.f};
 constexpr float kPlayPosOffset{-(kPlayPosWidth - 1.f) / 2.f};
 
@@ -211,6 +217,13 @@ allshader::WaveformRenderMark::WaveformRenderMark(
 
     {
         auto pNode = std::make_unique<GeometryNode>();
+        m_pBarCounterNode = pNode.get();
+        m_pBarCounterNode->initForRectangles<TextureMaterial>(0);
+        appendChildNode(std::move(pNode));
+    }
+
+    {
+        auto pNode = std::make_unique<GeometryNode>();
         m_pPlayPosNode = pNode.get();
         m_pPlayPosNode->initForRectangles<TextureMaterial>(1);
         appendChildNode(std::move(pNode));
@@ -265,6 +278,8 @@ void allshader::WaveformRenderMark::setup(const QDomNode& node, const SkinContex
 bool allshader::WaveformRenderMark::init() {
     m_pTimeRemainingControl = std::make_unique<ControlProxy>(
             m_pWaveformRenderer->getGroup(), "time_remaining");
+    m_pCuePointControl = std::make_unique<ControlProxy>(
+            m_pWaveformRenderer->getGroup(), QStringLiteral("cue_point"));
     ::WaveformRenderMarkBase::init();
     return true;
 }
@@ -373,6 +388,7 @@ void allshader::WaveformRenderMark::update() {
 
     const double playPosition = m_pWaveformRenderer->getTruePosSample(positionType);
     double nextMarkPosition = std::numeric_limits<double>::max();
+    double nextHotcuePosition = std::numeric_limits<double>::max();
 
     GeometryNode* pRangeChild = static_cast<GeometryNode*>(m_pRangeNodesParent->firstChild());
 
@@ -400,6 +416,11 @@ void allshader::WaveformRenderMark::update() {
                 samplePosition >= playPosition + 1.0 &&
                 samplePosition < nextMarkPosition) {
             nextMarkPosition = samplePosition;
+        }
+        if (pMark->getHotCue() != Cue::kNoHotCue &&
+                samplePosition >= playPosition + kBeatToleranceSamples &&
+                samplePosition < nextHotcuePosition) {
+            nextHotcuePosition = samplePosition;
         }
         const double sampleEndPosition = pMark->getSampleEndPosition();
 
@@ -486,6 +507,10 @@ void allshader::WaveformRenderMark::update() {
                 {1.f, 1.f});
     }
 
+    if (!m_isSlipRenderer) {
+        updateBarCounter(playPosition, nextHotcuePosition, playMarkerPos);
+    }
+
     if (m_untilMarkShowBeats || m_untilMarkShowTime) {
         updateUntilMark(playPosition, nextMarkPosition);
         updateDigitsNodeForUntilMark(roundToFloatPixel(playMarkerPos + 20.f));
@@ -533,6 +558,87 @@ void allshader::WaveformRenderMark::updateDigitsNodeForUntilMark(float x) {
             multiLine,
             m_untilMarkShowBeats ? QString::number(m_beatsUntilMark) : QString{},
             m_untilMarkShowTime ? timeSecToString(m_timeUntilMark) : QString{});
+}
+
+// "14.3 Bars" (bars.beats) left of the play marker: what is left until the
+// next hotcue, or without a hotcue ahead what has passed since the main cue.
+void allshader::WaveformRenderMark::updateBarCounter(
+        double playPosition, double nextHotcuePosition, float playMarkerPos) {
+    const TrackPointer pTrack = m_pWaveformRenderer->getTrackInfo();
+    const mixxx::BeatsPointer pBeats = pTrack ? pTrack->getBeats() : nullptr;
+
+    int beats = -1;
+    if (pBeats && playPosition >= 0.0) {
+        const auto position = mixxx::audio::FramePos::fromEngineSamplePos(
+                playPosition + kBeatToleranceSamples);
+        // The first beat that is still ahead.
+        auto ahead = pBeats->iteratorFrom(position);
+        if (*ahead <= position) {
+            ++ahead;
+        }
+        if (nextHotcuePosition != std::numeric_limits<double>::max()) {
+            const auto target = waveformBars::nearestBeat(*pBeats,
+                    mixxx::audio::FramePos::fromEngineSamplePos(nextHotcuePosition));
+            beats = math_max(0, target - ahead + 1);
+        } else {
+            // Negative and therefore hidden before the main cue.
+            beats = ahead -
+                    waveformBars::firstDownbeat(*pBeats, m_pCuePointControl->get()) - 1;
+        }
+    }
+
+    if (beats < 0) {
+        m_barCounterText.clear();
+        m_pBarCounterNode->geometry().allocate(0);
+        m_pBarCounterNode->markDirtyGeometry();
+        return;
+    }
+
+    const qreal devicePixelRatio = m_pWaveformRenderer->getDevicePixelRatio();
+    const QString text = QStringLiteral("%1.%2 Bars")
+                                 .arg(beats / waveformBars::kBeatsPerBar)
+                                 .arg(beats % waveformBars::kBeatsPerBar);
+    if (text != m_barCounterText || devicePixelRatio != m_barCounterDevicePixelRatio) {
+        m_barCounterText = text;
+        m_barCounterDevicePixelRatio = devicePixelRatio;
+
+        QFont font(QStringLiteral("Open Sans"));
+        font.setPixelSize(11);
+        font.setWeight(QFont::DemiBold);
+        const QFontMetricsF metrics(font);
+        const QSize size(static_cast<int>(std::ceil(metrics.horizontalAdvance(text))) + 8,
+                static_cast<int>(std::ceil(metrics.height())) + 4);
+        m_barCounterSize = size;
+
+        QImage image(size * devicePixelRatio, QImage::Format_ARGB32_Premultiplied);
+        image.setDevicePixelRatio(devicePixelRatio);
+        image.fill(Qt::transparent);
+        {
+            // See comment on use of QPainter at top of file
+            QPainter painter(&image);
+            painter.setRenderHint(QPainter::Antialiasing);
+            // A dark outline keeps the text readable on the waveform.
+            QPainterPath path;
+            path.addText(QPointF(4, metrics.ascent() + 2), font, text);
+            painter.strokePath(path, QPen(Qt::black, 6, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            painter.fillPath(path, QColor(0x5c, 0x9d, 0xff));
+        }
+        dynamic_cast<TextureMaterial&>(m_pBarCounterNode->material())
+                .setTexture(std::make_unique<Texture>(
+                        m_pWaveformRenderer->getContext(), image));
+        m_pBarCounterNode->markDirtyMaterial();
+    }
+
+    auto roundToPixel = createFunctionRoundToPixel(static_cast<float>(devicePixelRatio));
+    const float width = static_cast<float>(m_barCounterSize.width());
+    const float height = static_cast<float>(m_barCounterSize.height());
+    const float x = roundToPixel(playMarkerPos - width - 4.f);
+    constexpr float y = 8.f; // below the bar marks
+    m_pBarCounterNode->geometry().allocate(6);
+    TexturedVertexUpdater vertexUpdater{
+            m_pBarCounterNode->geometry().vertexDataAs<Geometry::TexturedPoint2D>()};
+    vertexUpdater.addRectangle({x, y}, {x + width, y + height}, {0.f, 0.f}, {1.f, 1.f});
+    m_pBarCounterNode->markDirtyGeometry();
 }
 
 // Generate the texture used to draw the play position marker.

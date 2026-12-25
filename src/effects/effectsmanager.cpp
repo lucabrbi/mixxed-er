@@ -244,6 +244,20 @@ void EffectsManager::readEffectsXml() {
     const QStringList deckStrings = m_quickEffectChains.keys();
     EffectsXmlData data = m_pChainPresetManager->readEffectsXml(doc, deckStrings);
 
+    if (data.standardEffectChainPresets.isEmpty()) {
+        // First start: give the effect buttons of a controller something to do.
+        // No deck is routed through a unit until its button is pressed.
+        for (const QString& id : {QStringLiteral("org.mixxx.effects.echo"),
+                     QStringLiteral("org.mixxx.effects.reverb")}) {
+            const EffectManifestPointer pManifest =
+                    m_pBackendManager->getManifest(id, EffectBackendType::BuiltIn);
+            if (pManifest) {
+                data.standardEffectChainPresets.append(
+                        EffectChainPresetPointer::create(pManifest));
+            }
+        }
+    }
+
     for (int i = 0; i < data.standardEffectChainPresets.size(); i++) {
         m_standardEffectChains.value(i)->loadChainPreset(data.standardEffectChainPresets.at(i));
     }

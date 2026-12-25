@@ -1,5 +1,6 @@
 #include "controllers/controllermanager.h"
 
+#include <QRegularExpression>
 #include <QSet>
 #include <QThread>
 
@@ -68,6 +69,21 @@ QFileInfo findMappingFile(const QString& pathOrFilename, const QStringList& path
 // Legacy code referred to mappings as "presets", so "[ControllerPreset]" must be
 // kept for backwards compatibility.
 const QString kSettingsGroup = QLatin1String("[ControllerPreset]");
+
+/// Returns the file name of the bundled mapping for controllers that can be
+/// recognized by their MIDI port name, or an empty string.
+QString bundledMappingForDevice(const QString& deviceName) {
+    // The original Mixtrack Pro only. The Pro II, Pro 3 and Pro FX send
+    // different messages and have mappings of their own.
+    static const QRegularExpression kMixtrackPro(
+            QStringLiteral("^(numark)?mixtrackpro((midi|port)[0-9]*)*$"));
+    static const QRegularExpression kSeparators(QStringLiteral("[^a-z0-9]"));
+    const QString normalized = deviceName.toLower().remove(kSeparators);
+    if (kMixtrackPro.match(normalized).hasMatch()) {
+        return QStringLiteral("Numark Mixtrack Pro.midi.xml");
+    }
+    return QString();
+}
 
 } // anonymous namespace
 
@@ -257,6 +273,17 @@ void ControllerManager::slotSetUpDevices() {
 
         // The filename for this device name.
         QString deviceName = sanitizeDeviceName(name);
+
+        // A controller we know by name works as soon as it is plugged in. The
+        // choice is only made once: after that the user's settings decide.
+        if (!m_pConfig->exists(ConfigKey("[Controller]", deviceName))) {
+            const QString knownMapping = bundledMappingForDevice(name);
+            if (!knownMapping.isEmpty()) {
+                qInfo() << "Recognized controller" << name << "-- using" << knownMapping;
+                m_pConfig->setValue(ConfigKey("[Controller]", deviceName), 1);
+                m_pConfig->setValue(ConfigKey(kSettingsGroup, deviceName), knownMapping);
+            }
+        }
 
         // Check if device is enabled
         if (!m_pConfig->getValue(ConfigKey("[Controller]", deviceName), 0)) {

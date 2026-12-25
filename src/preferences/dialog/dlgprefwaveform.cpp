@@ -409,9 +409,9 @@ void DlgPrefWaveform::slotResetToDefaults() {
 
     synchronizeZoomCheckBox->setChecked(true);
 
-    // RGB overview.
+    // 3 band overview.
     waveformOverviewComboBox->setCurrentIndex(
-            waveformOverviewComboBox->findData(QVariant::fromValue(OverviewType::RGB)));
+            waveformOverviewComboBox->findData(QVariant::fromValue(OverviewType::Filtered)));
 
     // Show minute markers.
     overviewMinuteMarkersCheckBox->setChecked(true);

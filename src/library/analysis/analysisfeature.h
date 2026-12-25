@@ -32,6 +32,10 @@ class AnalysisFeature : public LibraryFeature {
     TreeItemModel* sidebarModel() const override;
     void refreshLibraryModels();
 
+    /// Leaves most of the processor to the decks. Returns false if it is too
+    /// early, i.e. while the user interface is still being created.
+    bool analyzeTracksInBackground(const QList<AnalyzerScheduledTrack>& tracks);
+
   signals:
     void analysisActive(bool bActive);
     void trackProgress(TrackId trackId, AnalyzerProgress progress);
@@ -49,6 +53,8 @@ class AnalysisFeature : public LibraryFeature {
     void onTrackAnalysisSchedulerFinished();
 
   private:
+    void scheduleTracks(const QList<AnalyzerScheduledTrack>& tracks, int numAnalyzerThreads);
+
     // Sets the title of this feature to the default name, given by
     // m_sAnalysisTitleName
     void resetTitle();

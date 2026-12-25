@@ -1,0 +1,69 @@
+<Template>
+  <WidgetGroup>
+    <ObjectName>Toolbar</ObjectName>
+    <Layout>horizontal</Layout>
+    <SizePolicy>me,f</SizePolicy>
+    <Children>
+      <Label><ObjectName>Logo</ObjectName><Size>128f,40f</Size><Text></Text></Label>
+      <GlyphField>
+        <ObjectName>GlyphStrip</ObjectName>
+        <Size>200me,30f</Size>
+        <Name>main</Name>
+        <Groups>[Channel1],[Channel2]</Groups>
+        <Rows>3</Rows>
+        <GlyphSet>3</GlyphSet>
+        <Palette1>#141416,#4a2418,#c2543a,#ffcf9e</Palette1>
+        <Palette2>#141416,#352c5c,#7f6fd0,#d9ceff</Palette2>
+      </GlyphField>
+      <Template src="skins:Mixxed-er/controls/toggle_persist.xml">
+    <SetVariable name="TooltipId">show_waveforms</SetVariable>
+    <SetVariable name="ObjectName">Toggle</SetVariable>
+    <SetVariable name="Size">38f,28f</SetVariable>
+    <SetVariable name="Text">waves</SetVariable>
+    <SetVariable name="ConfigKey">[Skin],show_waveforms</SetVariable>
+  </Template>
+      <Template src="skins:Mixxed-er/controls/toggle_persist.xml">
+    <SetVariable name="TooltipId">controls</SetVariable>
+    <SetVariable name="ObjectName">Toggle</SetVariable>
+    <SetVariable name="Size">50f,28f</SetVariable>
+    <SetVariable name="Text">controls</SetVariable>
+    <SetVariable name="ConfigKey">[Skin],show_deck_extras</SetVariable>
+  </Template>
+      <Template src="skins:Mixxed-er/controls/toggle_persist.xml">
+    <SetVariable name="TooltipId">show_effects</SetVariable>
+    <SetVariable name="ObjectName">Toggle</SetVariable>
+    <SetVariable name="Size">44f,28f</SetVariable>
+    <SetVariable name="Text">effects</SetVariable>
+    <SetVariable name="ConfigKey">[Skin],show_effectrack</SetVariable>
+  </Template>
+      <Template src="skins:Mixxed-er/controls/toggle_persist.xml">
+    <SetVariable name="TooltipId">show_samplers</SetVariable>
+    <SetVariable name="ObjectName">Toggle</SetVariable>
+    <SetVariable name="Size">54f,28f</SetVariable>
+    <SetVariable name="Text">samplers</SetVariable>
+    <SetVariable name="ConfigKey">[Skin],show_samplers</SetVariable>
+  </Template>
+      <Template src="skins:Mixxed-er/controls/toggle_persist.xml">
+    <SetVariable name="TooltipId">maximize_library</SetVariable>
+    <SetVariable name="ObjectName">Toggle</SetVariable>
+    <SetVariable name="Size">40f,28f</SetVariable>
+    <SetVariable name="Text">library</SetVariable>
+    <SetVariable name="ConfigKey">[Skin],show_maximized_library</SetVariable>
+  </Template>
+      <Template src="skins:Mixxed-er/controls/toggle.xml">
+    <SetVariable name="TooltipId">toggle_recording</SetVariable>
+    <SetVariable name="ObjectName">Rec</SetVariable>
+    <SetVariable name="Size">26f,28f</SetVariable>
+    <SetVariable name="Text">rec</SetVariable>
+    <SetVariable name="ConfigKey">[Recording],toggle_recording</SetVariable>
+  </Template>
+      <Time>
+        <ObjectName>Clock</ObjectName>
+        <TooltipId>time</TooltipId>
+        <Size>36f,28f</Size>
+        <Alignment>right</Alignment>
+        <CustomFormat>hh:mm</CustomFormat>
+      </Time>
+    </Children>
+  </WidgetGroup>
+</Template>

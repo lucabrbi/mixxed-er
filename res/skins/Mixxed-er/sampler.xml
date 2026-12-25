@@ -1,0 +1,29 @@
+<Template>
+  <SetVariable name="Group">[Sampler<Variable name="SamplerNum"/>]</SetVariable>
+  <TrackWidgetGroup>
+    <ObjectName>Sampler</ObjectName>
+    <Layout>horizontal</Layout>
+    <SizePolicy>me,f</SizePolicy>
+    <Group>[Sampler<Variable name="SamplerNum"/>]</Group>
+    <Children>
+      <Label><ObjectName>SamplerNumber</ObjectName><Size>12f,26f</Size><Text><Variable name="SamplerNum"/></Text></Label>
+      <Template src="skins:Mixxed-er/controls/play.xml">
+    <SetVariable name="TooltipId">cue_gotoandplay_cue_default</SetVariable>
+    <SetVariable name="ObjectName">PlaySmall</SetVariable>
+    <SetVariable name="Size">26f,26f</SetVariable>
+    <SetVariable name="Text"></SetVariable>
+    <SetVariable name="ConfigKey">[Sampler<Variable name="SamplerNum"/>],cue_gotoandplay</SetVariable>
+    <SetVariable name="ConfigKeyRight">[Sampler<Variable name="SamplerNum"/>],cue_default</SetVariable>
+    <SetVariable name="ConfigKeyDisp">[Sampler<Variable name="SamplerNum"/>],play_latched</SetVariable>
+  </Template>
+      <TrackProperty>
+        <TooltipId>track_title</TooltipId>
+        <ObjectName>SamplerTitle</ObjectName>
+        <Size>0me,26f</Size>
+        <Property>titleInfo</Property>
+        <Elide>right</Elide>
+        <Group>[Sampler<Variable name="SamplerNum"/>]</Group>
+      </TrackProperty>
+    </Children>
+  </TrackWidgetGroup>
+</Template>

@@ -100,6 +100,17 @@
        </widget>
       </item>
 
+      <item row="5" column="0" colspan="2">
+       <widget class="QCheckBox" name="checkBox_auto_import">
+        <property name="text">
+         <string>Add and analyze new songs automatically</string>
+        </property>
+        <property name="checked">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+
      </layout>
     </widget>
    </item>
@@ -683,6 +694,7 @@
   <tabstop>pushButton_remove_dir</tabstop>
   <tabstop>checkBox_library_scan</tabstop>
   <tabstop>checkBox_library_scan_summary</tabstop>
+  <tabstop>checkBox_auto_import</tabstop>
   <tabstop>checkBox_sync_track_metadata</tabstop>
   <tabstop>checkBox_serato_metadata_export</tabstop>
   <tabstop>checkBox_use_relative_path</tabstop>

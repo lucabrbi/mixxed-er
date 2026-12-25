@@ -12,6 +12,8 @@ class QPoint;
 
 class WLibrarySidebar : public QTreeView, public WBaseWidget {
     Q_OBJECT
+    // Lets a skin show the sidebar as plain text
+    Q_PROPERTY(bool showIcons READ showIcons WRITE setShowIcons)
   public:
     explicit WLibrarySidebar(QWidget* parent = nullptr);
 
@@ -29,6 +31,11 @@ class WLibrarySidebar : public QTreeView, public WBaseWidget {
     bool isLeafNodeSelected();
     bool isChildIndexSelected(const QModelIndex& index);
     bool isFeatureRootIndexSelected(LibraryFeature* pFeature);
+
+    bool showIcons() const {
+        return m_showIcons;
+    }
+    void setShowIcons(bool show);
 
   public slots:
     void selectIndex(const QModelIndex&);
@@ -54,4 +61,5 @@ class WLibrarySidebar : public QTreeView, public WBaseWidget {
     QBasicTimer m_expandTimer;
     QModelIndex m_hoverIndex;
     bool m_lastDragMoveAccepted;
+    bool m_showIcons = true;
 };

@@ -1,0 +1,14 @@
+<Template>
+  <GradientDisc>
+    <TooltipId>spinny</TooltipId>
+    <SizePolicy>me,me</SizePolicy>
+    <MinimumSize>186,240</MinimumSize>
+    <Group><Variable name="Group"/></Group>
+    <Gradient><Variable name="Disc"/></Gradient>
+    <Mirrored><Variable name="Mirrored"/></Mirrored>
+    <TextColor><Variable name="TextColor"/></TextColor>
+    <MutedColor><Variable name="MutedColor"/></MutedColor>
+    <AccentColor><Variable name="Accent"/></AccentColor>
+    <TickColor><Variable name="TickColor"/></TickColor>
+  </GradientDisc>
+</Template>

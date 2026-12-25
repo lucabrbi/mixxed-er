@@ -1,0 +1,48 @@
+<Template>
+  <WidgetGroup>
+    <Size>44f,49f</Size>
+    <Children>
+      <EffectParameterKnobComposed>
+        <TooltipId>filter<Variable name="Range"/></TooltipId>
+        <Pos>4,0</Pos>
+        <Size>36f,36f</Size>
+        <Knob>skins:Mixxed-er/<Variable name="S"/>/knob_tick.svg</Knob>
+        <BackPath>skins:Mixxed-er/<Variable name="S"/>/knob_bg.svg</BackPath>
+        <MinAngle>-135</MinAngle>
+        <MaxAngle>135</MaxAngle>
+        <ArcRadius>16</ArcRadius>
+        <ArcThickness>1.5</ArcThickness>
+        <ArcBgThickness>1.5</ArcBgThickness>
+        <ArcBgColor><Variable name="TrackColor"/></ArcBgColor>
+        <ArcColor><Variable name="ArcColor"/></ArcColor>
+        <ArcRoundCaps>true</ArcRoundCaps>
+        <EffectUnitGroup>[EqualizerRack1_<Variable name="Group"/>]</EffectUnitGroup>
+        <Effect>1</Effect>
+        <EffectParameter><Variable name="Parameter"/></EffectParameter>
+        <Connection>
+          <ConfigKey>[EqualizerRack1_<Variable name="Group"/>_Effect1],parameter<Variable name="Parameter"/></ConfigKey>
+        </Connection>
+      </EffectParameterKnobComposed>
+      <PushButton>
+        <TooltipId>filter<Variable name="Range"/>Kill</TooltipId>
+        <ObjectName>Kill</ObjectName>
+        <Pos>1,28</Pos>
+        <Size>6f,6f</Size>
+        <NumberStates>2</NumberStates>
+        <State><Number>0</Number></State>
+        <State><Number>1</Number></State>
+        <Connection>
+          <ConfigKey>[EqualizerRack1_<Variable name="Group"/>_Effect1],button_parameter<Variable name="Parameter"/></ConfigKey>
+          <ButtonState>LeftButton</ButtonState>
+        </Connection>
+      </PushButton>
+      <Label>
+        <ObjectName>Hud</ObjectName>
+        <Pos>0,37</Pos>
+        <Size>44f,11f</Size>
+        <Alignment>center</Alignment>
+        <Text><Variable name="Label"/></Text>
+      </Label>
+    </Children>
+  </WidgetGroup>
+</Template>

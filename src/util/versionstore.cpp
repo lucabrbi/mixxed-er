@@ -38,7 +38,7 @@ const QVersionNumber kMixxxVersionNumber = QVersionNumber(
 const QString kMixxxVersionSuffix = sizeof(MIXXX_VERSION_SUFFIX) > 1
         ? QStringLiteral(MIXXX_VERSION_SUFFIX) // clazy:exclude=empty-qstringliteral
         : QString();
-const QString kMixxx = QStringLiteral("Mixxx");
+const QString kApplicationName = QStringLiteral("Mixxed-er");
 const QString kBuildFlags = QStringLiteral(MIXXX_BUILD_FLAGS);
 
 QString ebur128Version() {
@@ -79,7 +79,7 @@ QDateTime VersionStore::date() {
 
 // static
 QString VersionStore::applicationName() {
-    return kMixxx;
+    return kApplicationName;
 }
 
 // MSVC doesn't properly evaluate #if in macro arguments (such as QStringLiteral)

@@ -1,5 +1,6 @@
 #include "waveform/waveformwidgetfactory.h"
 
+#include "waveform/overviewtype.h"
 #include "waveform/waveform.h"
 
 #ifdef MIXXX_USE_QOPENGL
@@ -390,6 +391,17 @@ bool WaveformWidgetFactory::setConfig(UserSettingsPointer config) {
         return false;
     }
 
+    // Switch existing settings to the 3 band waveform once. Afterwards the
+    // choice made in the preferences is kept.
+    const ConfigKey threeBandKey(kWaveformGroup, QStringLiteral("ThreeBandDefaultApplied"));
+    if (!m_config->getValue(threeBandKey, false)) {
+        m_config->setValue(kWaveformTypeKey, static_cast<int>(defaultType()));
+        m_config->setValue(ConfigKey(kWaveformGroup, QStringLiteral("WaveformOverviewType")),
+                static_cast<int>(mixxx::OverviewType::Filtered));
+        m_config->setValue(kDefaultZoomKey, WaveformWidgetRenderer::s_waveformDefaultZoom);
+        m_config->setValue(threeBandKey, true);
+    }
+
     bool ok = false;
 
     int frameRate = m_config->getValue(kFrameRateKey, m_frameRate);
@@ -420,7 +432,7 @@ bool WaveformWidgetFactory::setConfig(UserSettingsPointer config) {
     // Store the widget type on m_configType for later initialization.
     // We will initialize the objects later because of a problem with GL on QT 5.14.2 on Windows
     if (!ok || !setWidgetType(type, &m_configType)) {
-        setWidgetType(WaveformWidgetType::RGB, &m_configType);
+        setWidgetType(defaultType(), &m_configType);
     }
 
     for (int i = 0; i < BandCount; i++) {

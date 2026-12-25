@@ -1,7 +1,6 @@
 #include "effects/chains/standardeffectchain.h"
 
 #include "effects/effectsmanager.h"
-#include "mixer/playermanager.h"
 #include "moc_standardeffectchain.cpp"
 
 StandardEffectChain::StandardEffectChain(unsigned int iChainNumber,
@@ -18,13 +17,8 @@ StandardEffectChain::StandardEffectChain(unsigned int iChainNumber,
     const QSet<ChannelHandleAndGroup>& registeredChannels =
             m_pEffectsManager->registeredInputChannels();
     for (const ChannelHandleAndGroup& handle_group : registeredChannels) {
-        int deckNumber;
-        if (PlayerManager::isDeckGroup(handle_group.name(), &deckNumber) &&
-                (iChainNumber + 1) == (unsigned)deckNumber) {
-            registerInputChannel(handle_group, 1.0);
-        } else {
-            registerInputChannel(handle_group, 0.0);
-        }
+        // Off until the user asks for it
+        registerInputChannel(handle_group, 0.0);
     }
 }
 

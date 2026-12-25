@@ -155,8 +155,9 @@ void LibraryScannerDlg::slotCancel() {
     resetTaskCount();
 }
 
-void LibraryScannerDlg::slotScanStarted() {
-    m_bCancelled = false;
+void LibraryScannerDlg::slotScanStarted(bool quiet) {
+    // Updates never show the dialog while this flag is raised.
+    m_bCancelled = quiet;
     m_timer.start();
 }
 

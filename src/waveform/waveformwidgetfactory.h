@@ -142,7 +142,7 @@ class WaveformWidgetFactory : public QObject,
     WaveformWidgetBackend getBackendFromConfig() const;
     WaveformWidgetBackend preferredBackend() const;
     static WaveformWidgetType::Type defaultType() {
-        return WaveformWidgetType::RGB;
+        return WaveformWidgetType::Filtered;
     }
     void setDefaultBackend();
 

@@ -7,6 +7,7 @@
 #include <QTextOption>
 #include <QWidgetAction>
 
+#include "library/dao/trackschema.h"
 #include "library/trackmodel.h"
 #include "moc_wtracktableviewheader.cpp"
 #include "util/math.h"
@@ -318,6 +319,34 @@ void WTrackTableViewHeader::loadDefaultHeaderState() {
                                   .toInt();
         if (header_size > 0) {
             resizeSection(i, header_size);
+        }
+    }
+
+    // Lead with what a DJ reads first. The user's own order is restored from
+    // the saved state instead of this.
+    const TrackModel* pTrackModel = getTrackModel();
+    if (!pTrackModel) {
+        return;
+    }
+    struct Column {
+        QString name;
+        int width;
+    };
+    const Column leading[] = {
+            {LIBRARYTABLE_COVERART, 72},
+            {LIBRARYTABLE_TITLE, 300},
+            {LIBRARYTABLE_ARTIST, 220},
+            {LIBRARYTABLE_BPM, 80},
+            {LIBRARYTABLE_KEY, 64},
+            {LIBRARYTABLE_DURATION, 76},
+            {LIBRARYTABLE_ALBUM, 220},
+    };
+    int position = 0;
+    for (const Column& column : leading) {
+        const int logical = pTrackModel->fieldIndex(column.name);
+        if (logical >= 0 && logical < count()) {
+            moveSection(visualIndex(logical), position++);
+            resizeSection(logical, column.width);
         }
     }
 }

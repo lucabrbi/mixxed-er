@@ -484,9 +484,16 @@ bool WLibrarySidebar::event(QEvent* pEvent) {
     return QTreeView::event(pEvent);
 }
 
+void WLibrarySidebar::setShowIcons(bool show) {
+    m_showIcons = show;
+    slotSetFont(font());
+}
+
 void WLibrarySidebar::slotSetFont(const QFont& font) {
     setFont(font);
     // Resize the feature icons to be a bit taller than the label's capital
-    int iconSize = static_cast<int>(QFontMetrics(font).height() * 0.8);
+    const int iconSize = m_showIcons
+            ? static_cast<int>(QFontMetrics(font).height() * 0.8)
+            : 0;
     setIconSize(QSize(iconSize, iconSize));
 }

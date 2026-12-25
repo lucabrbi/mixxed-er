@@ -1,0 +1,58 @@
+<Template>
+  <WidgetGroup>
+    <ObjectName>Centered</ObjectName>
+    <Layout>vertical</Layout>
+    <SizePolicy>f,me</SizePolicy>
+    <Children>
+      <SliderComposed>
+            <TooltipId>rate</TooltipId>
+            <Size>32f,200f</Size>
+            <Handle scalemode="STRETCH_ASPECT">skins:Mixxed-er/<Variable name="S"/>/tempo_handle.svg</Handle>
+            <Slider scalemode="STRETCH_ASPECT">skins:Mixxed-er/<Variable name="S"/>/tempo_bg.svg</Slider>
+            <Horizontal>false</Horizontal>
+            <BarColor><Variable name="Accent"/></BarColor>
+            <BarWidth>2</BarWidth>
+            <BarMargins>13,13</BarMargins>
+            <BarRoundCaps>true</BarRoundCaps>
+            <BarAxisPos>16.0</BarAxisPos>
+            <Connection><ConfigKey><Variable name="Group"/>,rate</ConfigKey></Connection>
+          </SliderComposed>
+      <NumberRate>
+        <TooltipId>rate_display</TooltipId>
+        <ObjectName>Rate</ObjectName>
+        <Size>32f,16f</Size>
+        <Alignment>center</Alignment>
+        <Channel><Variable name="ChanNum"/></Channel>
+        <Group><Variable name="Group"/></Group>
+        <NumberOfDigits>1</NumberOfDigits>
+      </NumberRate>
+      <WidgetGroup>
+        <ObjectName>ColumnTight</ObjectName>
+        <Layout>horizontal</Layout>
+        <SizePolicy>f,f</SizePolicy>
+        <Children>
+          <Template src="skins:Mixxed-er/controls/push_right.xml">
+    <SetVariable name="TooltipId">rate_temp_down_rate_temp_down_small</SetVariable>
+    <SetVariable name="ObjectName">NudgeDown</SetVariable>
+    <SetVariable name="Size">15f,20f</SetVariable>
+    <SetVariable name="Text"></SetVariable>
+    <SetVariable name="ConfigKey"><Variable name="Group"/>,rate_temp_down</SetVariable>
+    <SetVariable name="ConfigKeyRight"><Variable name="Group"/>,rate_temp_down_small</SetVariable>
+  </Template>
+          <Template src="skins:Mixxed-er/controls/push_right.xml">
+    <SetVariable name="TooltipId">rate_temp_up_rate_temp_up_small</SetVariable>
+    <SetVariable name="ObjectName">NudgeUp</SetVariable>
+    <SetVariable name="Size">15f,20f</SetVariable>
+    <SetVariable name="Text"></SetVariable>
+    <SetVariable name="ConfigKey"><Variable name="Group"/>,rate_temp_up</SetVariable>
+    <SetVariable name="ConfigKeyRight"><Variable name="Group"/>,rate_temp_up_small</SetVariable>
+  </Template>
+        </Children>
+        <Connection>
+          <ConfigKey persist="true">[Skin],show_deck_extras</ConfigKey>
+          <BindProperty>visible</BindProperty>
+        </Connection>
+      </WidgetGroup>
+    </Children>
+  </WidgetGroup>
+</Template>

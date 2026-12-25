@@ -778,8 +778,13 @@ void WOverview::drawWaveformPixmap(QPainter* pPainter) {
     WaveformWidgetFactory* pWidgetFactory = WaveformWidgetFactory::instance();
     float diffGain;
     bool normalize = pWidgetFactory->isOverviewNormalized();
-    if (normalize && m_pixmapDone && m_waveformPeak > 1) {
+    // The 3 band overview always fills its height. Visual gain above unity would
+    // clip it to a solid block.
+    const bool threeBand = m_type == OverviewType::Filtered;
+    if ((normalize || threeBand) && m_pixmapDone && m_waveformPeak > 1) {
         diffGain = 255 - m_waveformPeak - 1;
+    } else if (threeBand) {
+        diffGain = 0;
     } else {
         // Try to get same visual gain like in the scrolling waveforms.
         // Note: there the gain still varies per renderer :|

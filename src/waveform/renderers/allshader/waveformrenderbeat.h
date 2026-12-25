@@ -1,11 +1,13 @@
 #pragma once
 
 #include <QColor>
+#include <memory>
 
 #include "rendergraph/geometrynode.h"
 #include "util/class.h"
 #include "waveform/renderers/waveformrendererabstract.h"
 
+class ControlProxy;
 class QDomNode;
 class SkinContext;
 
@@ -27,6 +29,7 @@ class allshader::WaveformRenderBeat final
     void draw(QPainter* painter, QPaintEvent* event) override final;
 
     void setup(const QDomNode& node, const SkinContext& skinContext) override;
+    bool init() override;
 
     // Virtuals for rendergraph::Node
     void preprocess() override;
@@ -38,7 +41,11 @@ class allshader::WaveformRenderBeat final
 
   private:
     QColor m_color;
+    QColor m_barColor;
     bool m_isSlipRenderer;
+    // Red marks at the top and bottom of the first beat of each bar.
+    rendergraph::GeometryNode* m_pBarNode;
+    std::unique_ptr<ControlProxy> m_pCuePoint;
 
     bool preprocessInner();
 

@@ -1,0 +1,261 @@
+<Template>
+  <WidgetGroup>
+    <ObjectName>Row</ObjectName>
+    <Layout>horizontal</Layout>
+    <SizePolicy>me,f</SizePolicy>
+    <Children>
+      <WidgetGroup>
+        <ObjectName>FxUnit</ObjectName>
+        <Layout>horizontal</Layout>
+        <SizePolicy>me,f</SizePolicy>
+        <Children>
+          <Label><ObjectName>FxName1</ObjectName><Size>26f,24f</Size><Text>fx1</Text></Label>
+          <Template src="skins:Mixxed-er/controls/toggle.xml">
+    <SetVariable name="TooltipId">EffectSlot_enabled</SetVariable>
+    <SetVariable name="ObjectName">Slot</SetVariable>
+    <SetVariable name="Size">18f,24f</SetVariable>
+    <SetVariable name="Text">1</SetVariable>
+    <SetVariable name="ConfigKey">[EffectRack1_EffectUnit1_Effect1],enabled</SetVariable>
+  </Template>
+          <EffectMetaKnob>
+            <TooltipId>EffectSlot_metaknob</TooltipId>
+        <Size>36f,36f</Size>
+        <Knob>skins:Mixxed-er/<Variable name="S"/>/knob_tick.svg</Knob>
+        <BackPath>skins:Mixxed-er/<Variable name="S"/>/knob_bg.svg</BackPath>
+        <MinAngle>-135</MinAngle>
+        <MaxAngle>135</MaxAngle>
+        <ArcRadius>16</ArcRadius>
+        <ArcThickness>1.5</ArcThickness>
+        <ArcBgThickness>1.5</ArcBgThickness>
+        <ArcBgColor><Variable name="TrackColor"/></ArcBgColor>
+        <ArcColor><Variable name="Accent1"/></ArcColor>
+        <ArcRoundCaps>true</ArcRoundCaps>
+            <EffectUnit>1</EffectUnit>
+            <Effect>1</Effect>
+            <Connection>
+              <ConfigKey>[EffectRack1_EffectUnit1_Effect1],meta</ConfigKey>
+            </Connection>
+          </EffectMetaKnob>
+          <EffectSelector>
+            <SizePolicy>me,f</SizePolicy>
+            <MinimumSize>60,24</MinimumSize>
+            <MaximumSize>,24</MaximumSize>
+            <EffectRack>1</EffectRack>
+            <EffectUnit>1</EffectUnit>
+            <Effect>1</Effect>
+          </EffectSelector>
+          <Template src="skins:Mixxed-er/controls/toggle.xml">
+    <SetVariable name="TooltipId">EffectSlot_enabled</SetVariable>
+    <SetVariable name="ObjectName">Slot</SetVariable>
+    <SetVariable name="Size">18f,24f</SetVariable>
+    <SetVariable name="Text">2</SetVariable>
+    <SetVariable name="ConfigKey">[EffectRack1_EffectUnit1_Effect2],enabled</SetVariable>
+  </Template>
+          <EffectMetaKnob>
+            <TooltipId>EffectSlot_metaknob</TooltipId>
+        <Size>36f,36f</Size>
+        <Knob>skins:Mixxed-er/<Variable name="S"/>/knob_tick.svg</Knob>
+        <BackPath>skins:Mixxed-er/<Variable name="S"/>/knob_bg.svg</BackPath>
+        <MinAngle>-135</MinAngle>
+        <MaxAngle>135</MaxAngle>
+        <ArcRadius>16</ArcRadius>
+        <ArcThickness>1.5</ArcThickness>
+        <ArcBgThickness>1.5</ArcBgThickness>
+        <ArcBgColor><Variable name="TrackColor"/></ArcBgColor>
+        <ArcColor><Variable name="Accent1"/></ArcColor>
+        <ArcRoundCaps>true</ArcRoundCaps>
+            <EffectUnit>1</EffectUnit>
+            <Effect>2</Effect>
+            <Connection>
+              <ConfigKey>[EffectRack1_EffectUnit1_Effect2],meta</ConfigKey>
+            </Connection>
+          </EffectMetaKnob>
+          <EffectSelector>
+            <SizePolicy>me,f</SizePolicy>
+            <MinimumSize>60,24</MinimumSize>
+            <MaximumSize>,24</MaximumSize>
+            <EffectRack>1</EffectRack>
+            <EffectUnit>1</EffectUnit>
+            <Effect>2</Effect>
+          </EffectSelector>
+          <Template src="skins:Mixxed-er/controls/toggle.xml">
+    <SetVariable name="TooltipId">EffectSlot_enabled</SetVariable>
+    <SetVariable name="ObjectName">Slot</SetVariable>
+    <SetVariable name="Size">18f,24f</SetVariable>
+    <SetVariable name="Text">3</SetVariable>
+    <SetVariable name="ConfigKey">[EffectRack1_EffectUnit1_Effect3],enabled</SetVariable>
+  </Template>
+          <EffectMetaKnob>
+            <TooltipId>EffectSlot_metaknob</TooltipId>
+        <Size>36f,36f</Size>
+        <Knob>skins:Mixxed-er/<Variable name="S"/>/knob_tick.svg</Knob>
+        <BackPath>skins:Mixxed-er/<Variable name="S"/>/knob_bg.svg</BackPath>
+        <MinAngle>-135</MinAngle>
+        <MaxAngle>135</MaxAngle>
+        <ArcRadius>16</ArcRadius>
+        <ArcThickness>1.5</ArcThickness>
+        <ArcBgThickness>1.5</ArcBgThickness>
+        <ArcBgColor><Variable name="TrackColor"/></ArcBgColor>
+        <ArcColor><Variable name="Accent1"/></ArcColor>
+        <ArcRoundCaps>true</ArcRoundCaps>
+            <EffectUnit>1</EffectUnit>
+            <Effect>3</Effect>
+            <Connection>
+              <ConfigKey>[EffectRack1_EffectUnit1_Effect3],meta</ConfigKey>
+            </Connection>
+          </EffectMetaKnob>
+          <EffectSelector>
+            <SizePolicy>me,f</SizePolicy>
+            <MinimumSize>60,24</MinimumSize>
+            <MaximumSize>,24</MaximumSize>
+            <EffectRack>1</EffectRack>
+            <EffectUnit>1</EffectUnit>
+            <Effect>3</Effect>
+          </EffectSelector>
+          <Template src="skins:Mixxed-er/controls/knob.xml">
+    <SetVariable name="TooltipId">EffectUnit_super1</SetVariable>
+    <SetVariable name="ConfigKey">[EffectRack1_EffectUnit1],super1</SetVariable>
+    <SetVariable name="ArcColor"><Variable name="Accent1"/></SetVariable>
+    <SetVariable name="ArcUnipolar">true</SetVariable>
+    <SetVariable name="Label">super</SetVariable>
+  </Template>
+          <Template src="skins:Mixxed-er/controls/knob.xml">
+    <SetVariable name="TooltipId">EffectUnit_mix</SetVariable>
+    <SetVariable name="ConfigKey">[EffectRack1_EffectUnit1],mix</SetVariable>
+    <SetVariable name="ArcColor"><Variable name="Accent1"/></SetVariable>
+    <SetVariable name="ArcUnipolar">true</SetVariable>
+    <SetVariable name="Label">mix</SetVariable>
+  </Template>
+        </Children>
+      </WidgetGroup>
+      <WidgetGroup>
+        <ObjectName>FxUnit</ObjectName>
+        <Layout>horizontal</Layout>
+        <SizePolicy>me,f</SizePolicy>
+        <Children>
+          <Label><ObjectName>FxName2</ObjectName><Size>26f,24f</Size><Text>fx2</Text></Label>
+          <Template src="skins:Mixxed-er/controls/toggle.xml">
+    <SetVariable name="TooltipId">EffectSlot_enabled</SetVariable>
+    <SetVariable name="ObjectName">Slot</SetVariable>
+    <SetVariable name="Size">18f,24f</SetVariable>
+    <SetVariable name="Text">1</SetVariable>
+    <SetVariable name="ConfigKey">[EffectRack1_EffectUnit2_Effect1],enabled</SetVariable>
+  </Template>
+          <EffectMetaKnob>
+            <TooltipId>EffectSlot_metaknob</TooltipId>
+        <Size>36f,36f</Size>
+        <Knob>skins:Mixxed-er/<Variable name="S"/>/knob_tick.svg</Knob>
+        <BackPath>skins:Mixxed-er/<Variable name="S"/>/knob_bg.svg</BackPath>
+        <MinAngle>-135</MinAngle>
+        <MaxAngle>135</MaxAngle>
+        <ArcRadius>16</ArcRadius>
+        <ArcThickness>1.5</ArcThickness>
+        <ArcBgThickness>1.5</ArcBgThickness>
+        <ArcBgColor><Variable name="TrackColor"/></ArcBgColor>
+        <ArcColor><Variable name="Accent2"/></ArcColor>
+        <ArcRoundCaps>true</ArcRoundCaps>
+            <EffectUnit>2</EffectUnit>
+            <Effect>1</Effect>
+            <Connection>
+              <ConfigKey>[EffectRack1_EffectUnit2_Effect1],meta</ConfigKey>
+            </Connection>
+          </EffectMetaKnob>
+          <EffectSelector>
+            <SizePolicy>me,f</SizePolicy>
+            <MinimumSize>60,24</MinimumSize>
+            <MaximumSize>,24</MaximumSize>
+            <EffectRack>1</EffectRack>
+            <EffectUnit>2</EffectUnit>
+            <Effect>1</Effect>
+          </EffectSelector>
+          <Template src="skins:Mixxed-er/controls/toggle.xml">
+    <SetVariable name="TooltipId">EffectSlot_enabled</SetVariable>
+    <SetVariable name="ObjectName">Slot</SetVariable>
+    <SetVariable name="Size">18f,24f</SetVariable>
+    <SetVariable name="Text">2</SetVariable>
+    <SetVariable name="ConfigKey">[EffectRack1_EffectUnit2_Effect2],enabled</SetVariable>
+  </Template>
+          <EffectMetaKnob>
+            <TooltipId>EffectSlot_metaknob</TooltipId>
+        <Size>36f,36f</Size>
+        <Knob>skins:Mixxed-er/<Variable name="S"/>/knob_tick.svg</Knob>
+        <BackPath>skins:Mixxed-er/<Variable name="S"/>/knob_bg.svg</BackPath>
+        <MinAngle>-135</MinAngle>
+        <MaxAngle>135</MaxAngle>
+        <ArcRadius>16</ArcRadius>
+        <ArcThickness>1.5</ArcThickness>
+        <ArcBgThickness>1.5</ArcBgThickness>
+        <ArcBgColor><Variable name="TrackColor"/></ArcBgColor>
+        <ArcColor><Variable name="Accent2"/></ArcColor>
+        <ArcRoundCaps>true</ArcRoundCaps>
+            <EffectUnit>2</EffectUnit>
+            <Effect>2</Effect>
+            <Connection>
+              <ConfigKey>[EffectRack1_EffectUnit2_Effect2],meta</ConfigKey>
+            </Connection>
+          </EffectMetaKnob>
+          <EffectSelector>
+            <SizePolicy>me,f</SizePolicy>
+            <MinimumSize>60,24</MinimumSize>
+            <MaximumSize>,24</MaximumSize>
+            <EffectRack>1</EffectRack>
+            <EffectUnit>2</EffectUnit>
+            <Effect>2</Effect>
+          </EffectSelector>
+          <Template src="skins:Mixxed-er/controls/toggle.xml">
+    <SetVariable name="TooltipId">EffectSlot_enabled</SetVariable>
+    <SetVariable name="ObjectName">Slot</SetVariable>
+    <SetVariable name="Size">18f,24f</SetVariable>
+    <SetVariable name="Text">3</SetVariable>
+    <SetVariable name="ConfigKey">[EffectRack1_EffectUnit2_Effect3],enabled</SetVariable>
+  </Template>
+          <EffectMetaKnob>
+            <TooltipId>EffectSlot_metaknob</TooltipId>
+        <Size>36f,36f</Size>
+        <Knob>skins:Mixxed-er/<Variable name="S"/>/knob_tick.svg</Knob>
+        <BackPath>skins:Mixxed-er/<Variable name="S"/>/knob_bg.svg</BackPath>
+        <MinAngle>-135</MinAngle>
+        <MaxAngle>135</MaxAngle>
+        <ArcRadius>16</ArcRadius>
+        <ArcThickness>1.5</ArcThickness>
+        <ArcBgThickness>1.5</ArcBgThickness>
+        <ArcBgColor><Variable name="TrackColor"/></ArcBgColor>
+        <ArcColor><Variable name="Accent2"/></ArcColor>
+        <ArcRoundCaps>true</ArcRoundCaps>
+            <EffectUnit>2</EffectUnit>
+            <Effect>3</Effect>
+            <Connection>
+              <ConfigKey>[EffectRack1_EffectUnit2_Effect3],meta</ConfigKey>
+            </Connection>
+          </EffectMetaKnob>
+          <EffectSelector>
+            <SizePolicy>me,f</SizePolicy>
+            <MinimumSize>60,24</MinimumSize>
+            <MaximumSize>,24</MaximumSize>
+            <EffectRack>1</EffectRack>
+            <EffectUnit>2</EffectUnit>
+            <Effect>3</Effect>
+          </EffectSelector>
+          <Template src="skins:Mixxed-er/controls/knob.xml">
+    <SetVariable name="TooltipId">EffectUnit_super1</SetVariable>
+    <SetVariable name="ConfigKey">[EffectRack1_EffectUnit2],super1</SetVariable>
+    <SetVariable name="ArcColor"><Variable name="Accent2"/></SetVariable>
+    <SetVariable name="ArcUnipolar">true</SetVariable>
+    <SetVariable name="Label">super</SetVariable>
+  </Template>
+          <Template src="skins:Mixxed-er/controls/knob.xml">
+    <SetVariable name="TooltipId">EffectUnit_mix</SetVariable>
+    <SetVariable name="ConfigKey">[EffectRack1_EffectUnit2],mix</SetVariable>
+    <SetVariable name="ArcColor"><Variable name="Accent2"/></SetVariable>
+    <SetVariable name="ArcUnipolar">true</SetVariable>
+    <SetVariable name="Label">mix</SetVariable>
+  </Template>
+        </Children>
+      </WidgetGroup>
+    </Children>
+    <Connection>
+      <ConfigKey persist="true">[Skin],show_effectrack</ConfigKey>
+      <BindProperty>visible</BindProperty>
+    </Connection>
+  </WidgetGroup>
+</Template>

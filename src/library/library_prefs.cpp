@@ -18,6 +18,11 @@ const ConfigKey mixxx::library::prefs::kRescanOnStartupConfigKey =
                 mixxx::library::prefs::kConfigGroup,
                 QStringLiteral("RescanOnStartup")};
 
+const ConfigKey mixxx::library::prefs::kAutoImportConfigKey =
+        ConfigKey{
+                mixxx::library::prefs::kConfigGroup,
+                QStringLiteral("AutoImport")};
+
 const ConfigKey mixxx::library::prefs::kRepairDatabaseOnNextRestartConfigKey =
         ConfigKey{
                 QStringLiteral("[TrackCollection]"),

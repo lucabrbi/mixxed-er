@@ -141,8 +141,20 @@ void AnalysisFeature::activate() {
 }
 
 void AnalysisFeature::analyzeTracks(const QList<AnalyzerScheduledTrack>& tracks) {
+    scheduleTracks(tracks, numberOfAnalyzerThreads());
+}
+
+bool AnalysisFeature::analyzeTracksInBackground(const QList<AnalyzerScheduledTrack>& tracks) {
+    if (!m_pAnalysisView) {
+        return false;
+    }
+    scheduleTracks(tracks, math_max(1, numberOfAnalyzerThreads() / 4));
+    return true;
+}
+
+void AnalysisFeature::scheduleTracks(
+        const QList<AnalyzerScheduledTrack>& tracks, int numAnalyzerThreads) {
     if (!m_pTrackAnalysisScheduler) {
-        const int numAnalyzerThreads = numberOfAnalyzerThreads();
         kLogger.info()
                 << "Starting analysis using"
                 << numAnalyzerThreads

@@ -4,12 +4,13 @@
 
 namespace {
 const QString kSkinGroup = QStringLiteral("[Skin]");
+const QString kJogScratchKey = QStringLiteral("jog_scratch_enabled");
 } // namespace
 
 SkinControls::SkinControls()
         : m_showEffectRack(ConfigKey(kSkinGroup, QStringLiteral("show_effectrack")),
                   true,
-                  true),
+                  false),
           m_showLibraryCoverArt(ConfigKey(kSkinGroup, QStringLiteral("show_library_coverart")),
                   true,
                   true),
@@ -21,7 +22,7 @@ SkinControls::SkinControls()
                   true),
           m_showSamplers(ConfigKey(kSkinGroup, QStringLiteral("show_samplers")),
                   true,
-                  true),
+                  false),
           m_show4EffectUnits(ConfigKey(kSkinGroup, QStringLiteral("show_4effectunits")),
                   true,
                   false),
@@ -42,6 +43,12 @@ SkinControls::SkinControls()
                   true),
           m_showVinylControl(ConfigKey(kSkinGroup, QStringLiteral("show_vinylcontrol")),
                   true,
+                  false),
+          m_jogScratch1(ConfigKey(QStringLiteral("[Channel1]"), kJogScratchKey),
+                  true,
+                  false),
+          m_jogScratch2(ConfigKey(QStringLiteral("[Channel2]"), kJogScratchKey),
+                  true,
                   false) {
     m_showEffectRack.setButtonMode(mixxx::control::ButtonMode::Toggle);
     m_showLibraryCoverArt.setButtonMode(mixxx::control::ButtonMode::Toggle);
@@ -55,6 +62,8 @@ SkinControls::SkinControls()
     m_showSettings.setButtonMode(mixxx::control::ButtonMode::Toggle);
     m_showSpinnies.setButtonMode(mixxx::control::ButtonMode::Toggle);
     m_showVinylControl.setButtonMode(mixxx::control::ButtonMode::Toggle);
+    m_jogScratch1.setButtonMode(mixxx::control::ButtonMode::Toggle);
+    m_jogScratch2.setButtonMode(mixxx::control::ButtonMode::Toggle);
 
     m_showEffectRack.addAlias(ConfigKey(QStringLiteral("[EffectRack1]"), QStringLiteral("show")));
     m_showLibraryCoverArt.addAlias(ConfigKey(

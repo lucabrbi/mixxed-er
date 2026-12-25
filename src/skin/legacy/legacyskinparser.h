@@ -119,6 +119,8 @@ class LegacySkinParser : public QObject, public SkinParser {
     // Visual widgets.
     QWidget* parseVisual(const QDomElement& node);
     QWidget* parseOverview(const QDomElement& node);
+    QWidget* parseGradientDisc(const QDomElement& node);
+    QWidget* parseGlyphField(const QDomElement& node);
     QWidget* parseSpinny(const QDomElement& node);
     QWidget* parseVuMeter(const QDomElement& node);
 

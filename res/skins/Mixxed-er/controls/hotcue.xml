@@ -1,0 +1,14 @@
+<Template>
+  <HotcueButton>
+    <TooltipId>hotcue</TooltipId>
+    <ObjectName>HotcueButton</ObjectName>
+    <Size>24f,24f</Size>
+    <Group><Variable name="Group"/></Group>
+    <Hotcue><Variable name="Number"/></Hotcue>
+    <NumberStates>3</NumberStates>
+    <DimBrightThreshold>127</DimBrightThreshold>
+    <State><Number>0</Number><Text><Variable name="Number"/></Text></State>
+    <State><Number>1</Number><Text><Variable name="Number"/></Text></State>
+    <State><Number>2</Number><Text><Variable name="Number"/></Text></State>
+  </HotcueButton>
+</Template>

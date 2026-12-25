@@ -177,6 +177,13 @@ void TrackCollectionManager::startLibraryAutoScan() {
     m_pScanner->scan(true);
 }
 
+void TrackCollectionManager::startLibraryQuietScan() {
+    VERIFY_OR_DEBUG_ASSERT(m_pScanner) {
+        return;
+    }
+    m_pScanner->scan(true, true);
+}
+
 void TrackCollectionManager::startLibraryScan() {
     VERIFY_OR_DEBUG_ASSERT(m_pScanner) {
         return;

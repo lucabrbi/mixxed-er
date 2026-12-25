@@ -24,6 +24,7 @@ enum class FocusWidget {
 struct LibraryScanResultSummary {
     QString durationString;
     bool autoscan;
+    bool quiet;
     int numNewTracks;
     int numMovedTracks;
     int numMissingTracks;

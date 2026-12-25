@@ -1,0 +1,71 @@
+<Template>
+  <WidgetGroup>
+    <ObjectName>LibraryCard</ObjectName>
+    <Layout>horizontal</Layout>
+    <SizePolicy>me,me</SizePolicy>
+    <MinimumSize>400,120</MinimumSize>
+    <Children>
+      <Splitter>
+        <ObjectName>LibrarySplitter</ObjectName>
+        <SizePolicy>me,me</SizePolicy>
+        <SplitSizes>1,5</SplitSizes>
+        <SplitSizesConfigKey>[Skin],librarySidebar_splitsize</SplitSizesConfigKey>
+        <Collapsible>1,0</Collapsible>
+        <Children>
+          <WidgetGroup>
+            <ObjectName>LibrarySidebarBox</ObjectName>
+            <Layout>vertical</Layout>
+            <SizePolicy>min,me</SizePolicy>
+            <MinimumSize>150,</MinimumSize>
+            <Children>
+              <SearchBox></SearchBox>
+              <LibrarySidebar></LibrarySidebar>
+              <WidgetGroup>
+                <ObjectName>Row</ObjectName>
+                <Layout>horizontal</Layout>
+                <SizePolicy>me,f</SizePolicy>
+                <Children>
+                  <Template src="skins:Mixxed-er/controls/play.xml">
+    <SetVariable name="Group">[PreviewDeck1]</SetVariable>
+    <SetVariable name="TooltipId">cue_gotoandplay_cue_default</SetVariable>
+    <SetVariable name="ObjectName">PlaySmall</SetVariable>
+    <SetVariable name="Size">26f,26f</SetVariable>
+    <SetVariable name="Text"></SetVariable>
+    <SetVariable name="ConfigKey">[PreviewDeck1],play</SetVariable>
+    <SetVariable name="ConfigKeyRight">[PreviewDeck1],start</SetVariable>
+    <SetVariable name="ConfigKeyDisp">[PreviewDeck1],play_indicator</SetVariable>
+  </Template>
+                  <Overview>
+                    <TooltipId>waveform_overview</TooltipId>
+                    <Size>60me,26f</Size>
+                    <Group>[PreviewDeck1]</Group>
+                    <BgColor><Variable name="OverviewBg"/></BgColor>
+                    <SignalColor>#5ff2c1</SignalColor>
+                    <SignalLowColor><Variable name="WaveLow1"/></SignalLowColor>
+                    <SignalMidColor><Variable name="WaveMid1"/></SignalMidColor>
+                    <SignalHighColor><Variable name="WaveHigh1"/></SignalHighColor>
+                    <PlayPosColor><Variable name="PlayPosColor"/></PlayPosColor>
+                    <PlayedOverlayColor><Variable name="PlayedOverlay"/></PlayedOverlayColor>
+                    <Connection><ConfigKey>[PreviewDeck1],playposition</ConfigKey></Connection>
+                  </Overview>
+                </Children>
+                <Connection>
+                  <ConfigKey>[PreviewDeck1],track_loaded</ConfigKey>
+                  <BindProperty>visible</BindProperty>
+                </Connection>
+              </WidgetGroup>
+            </Children>
+          </WidgetGroup>
+          <Library>
+            <ShowButtonText>true</ShowButtonText>
+            <TrackTableBackgroundColorOpacity>0.10</TrackTableBackgroundColorOpacity>
+            <SignalColor><Variable name="Accent1"/></SignalColor>
+            <SignalLowColor><Variable name="WaveLow1"/></SignalLowColor>
+            <SignalMidColor><Variable name="WaveMid1"/></SignalMidColor>
+            <SignalHighColor><Variable name="WaveHigh1"/></SignalHighColor>
+          </Library>
+        </Children>
+      </Splitter>
+    </Children>
+  </WidgetGroup>
+</Template>

@@ -1,118 +1,105 @@
-# Mixxx
+<p align="center">
+  <img src="https://raw.githubusercontent.com/lucabrbi/mixxed-er/main/res/images/icons/scalable/apps/mixxed-er.svg" width="104" alt="">
+</p>
 
-[![GitHub latest tag](https://img.shields.io/github/tag/mixxxdj/mixxx.svg)](https://mixxx.org/download)
-[![Packaging status](https://repology.org/badge/tiny-repos/mixxx.svg)](https://repology.org/metapackage/mixxx/versions)
-[![Build status](https://github.com/mixxxdj/mixxx/actions/workflows/build.yml/badge.svg)](https://github.com/mixxxdj/mixxx/actions/workflows/build.yml)
-[![Coverage status](https://coveralls.io/repos/github/mixxxdj/mixxx/badge.svg)](https://coveralls.io/github/mixxxdj/mixxx)
-[![Zulip chat](https://img.shields.io/badge/zulip-join_chat-brightgreen.svg)](https://mixxx.zulipchat.com)
-[![Donate](https://img.shields.io/opencollective/all/mixxx?label=Donate)](https://mixxx.org/donate)
+<h1 align="center">Mixxed-er</h1>
 
-[Mixxx] is Free DJ software that gives you everything you need to perform live
-DJ mixes. Mixxx works on GNU/Linux, Windows, and macOS.
+<p align="center">
+  DJ software for the Mac that looks as good as it sounds.<br>
+  Two decks, moving light, nothing in the way.
+</p>
 
-## Quick Start
+<p align="center">
+  <a href="https://github.com/lucabrbi/mixxed-er/releases/latest/download/Mixxed-er.dmg"><b>Download for Mac</b></a>
+  &nbsp;·&nbsp;
+  <a href="#install">One-line install</a>
+  &nbsp;·&nbsp;
+  <a href="#screenshots">Screenshots</a>
+</p>
 
-To get started with Mixxx:
+![Mixxed-er playing two synced tracks: the discs spin, the waveforms scroll and the meters move with the music](https://raw.githubusercontent.com/lucabrbi/mixxed-er/main/docs/screenshots/00-live.webp)
 
-1. For live use, [download the latest stable version][download-stable].
-2. For experimentation and testing, [download a development release][download-testing].
-3. To live on the bleeding edge, clone the repo: `git clone https://github.com/mixxxdj/mixxx.git`
+## Why I made this
 
-## Bug tracker
+I didn't like Mixxx's UI, so I just wanted to make my own.
 
-The Mixxx team uses [Github Issues][issues] to manage Mixxx development.
+[Mixxx](https://mixxx.org) is a great, free DJ engine. I kept the engine and
+gave it a new face: new decks, knobs, faders, waveforms, icons and motion.
 
-Have a bug or feature request? [File a bug on Github][fileabug].
+## Install
 
-Want to get involved in Mixxx development? Assign yourself a bug from the [easy
-bug list][easybugs] and get started!
-Read [CONTRIBUTING](CONTRIBUTING.md) for more information.
+Paste this into Terminal:
 
-## Building Mixxx
+```bash
+curl -fsSL https://raw.githubusercontent.com/lucabrbi/mixxed-er/main/install.sh | sh
+```
 
-First, open a terminal (on Windows, use "**x64 Native Tools Command Prompt for
-[VS 2022][visualstudio2022]**"), download the mixxx
-source code and navigate to it:
+It downloads about 42 MB, puts Mixxed-er in Applications and opens it. Run it
+again any time to update.
 
-    $ git clone https://github.com/mixxxdj/mixxx.git
-    $ cd mixxx
+**Prefer clicking?** [Download the DMG](https://github.com/lucabrbi/mixxed-er/releases/latest/download/Mixxed-er.dmg)
+and drag Mixxed-er into Applications. The app isn't notarized by Apple, so macOS
+blocks it the first time you open it. Go to System Settings → Privacy &
+Security, scroll down and click **Open Anyway**.
 
-Download the required dependencies and set up the build environment by running the
-corresponding command for your operating system:
+You need a Mac with Apple silicon (M1 or newer) and macOS 11 or later.
 
-| Platform | Command | Requirements |
-| -- | ------- | ------------ |
-| Windows | `tools\windows_buildenv.bat` | ~2.5 GB download, ~9 GB disk space |
-| macOS | `source tools/macos_buildenv.sh setup` | ~1.5 GB download, ~3 GB disk space |
-| Debian/Ubuntu | `tools/debian_buildenv.sh setup` | ~200 MB download, ~1 GB disk space |
-| Fedora | `tools/rpm_buildenv.sh setup` | ~200 MB download, ~1 GB disk space |
-| Flatpak | `tools/flatpak_buildenv.sh setup` | ~2.6 GB download, ~5 GB disk space |
-| Other Linux distros | See the [wiki article](https://github.com/mixxxdj/mixxx/wiki/Compiling%20on%20Linux) | |
+## Screenshots
 
-To build Mixxx, run
+![The dark theme, Void, with two synced tracks playing](https://raw.githubusercontent.com/lucabrbi/mixxed-er/main/docs/screenshots/01-night-shift.jpg)
 
-    $ mkdir build
-    $ cd build
-    $ cmake ..
-    $ cmake --build .
+![Void and Paper, the two themes, side by side](https://raw.githubusercontent.com/lucabrbi/mixxed-er/main/docs/screenshots/02-void-and-paper.jpg)
 
-There should now be a `mixxx` executable in the current directory that you can
-run. Alternatively, can generate a package using `cpack`.
+![A close look at the spinning disc](https://raw.githubusercontent.com/lucabrbi/mixxed-er/main/docs/screenshots/03-the-disc.jpg)
 
-For building and installing Mixxx as a Flatpak, check the documentation in [packaging/flatpak/README.md](packaging/flatpak/README.md).
+![Three-colour waveforms with beat grid](https://raw.githubusercontent.com/lucabrbi/mixxed-er/main/docs/screenshots/04-waveforms.jpg)
 
-Detailed build instructions for each target OS can be found [on the wiki](https://github.com/mixxxdj/mixxx/wiki#compile-mixxx-from-source-code)
+![The light theme, Paper](https://raw.githubusercontent.com/lucabrbi/mixxed-er/main/docs/screenshots/05-paper.jpg)
 
-## Documentation
+![Details: time, tempo, hot cues, mixer, waveforms and library](https://raw.githubusercontent.com/lucabrbi/mixxed-er/main/docs/screenshots/06-details.jpg)
 
-For help using Mixxx, there are a variety of options:
+![Effects and samplers open under the decks](https://raw.githubusercontent.com/lucabrbi/mixxed-er/main/docs/screenshots/07-effects-and-samplers.jpg)
 
-- [Mixxx manual][manual]
-- [Mixxx wiki][wiki]
-- [Hardware Compatibility]
-- [Creating Skins]
+<sub>Real renders of the app, some of them cropped, tilted or lit for effect. The tracks, artists and covers are made up.</sub>
 
-## Translation
+## What it does
 
-Help to spread Mixxx with translations into more languages, as well as to update and ensure the accuracy of existing translations.
+- **It moves with the music.** Spinning gradient discs, a glowing orb in the
+  mixer, and dot patterns that react to what's playing.
+- **Two themes.** Void is near-black. Paper is bright cards on black.
+- **Waveforms you can read.** Bass, mids and highs each have their own colour,
+  with a beat grid and a bar counter.
+- **Your own files, sorted for you.** Drop a song into your music folder and it
+  shows up by itself, with its tempo and key already worked out.
+- **Everything you need to mix.** Sync, 8 hot cues per deck, loops, beat jumps,
+  EQ, filters, effects, samplers, headphone cueing and recording.
+- **Controllers.** Works with the controller mappings that come with Mixxx, plus
+  a rewritten one for the Numark Mixtrack Pro.
 
-- [Help translate content]
-- [Mixxx i18n wiki]
-- [Mixxx localization forum]
-- [Mixxx glossary]
+## Build it yourself
 
-## Community
+You need Xcode's command line tools, CMake and Ninja.
 
-Mixxx is a vibrant community of hackers, DJs and artists. To keep track of
-development and community news:
+```bash
+git clone --depth 1 https://github.com/lucabrbi/mixxed-er.git
+cd mixxed-er
+source tools/macos_buildenv.sh setup   # about 1.5 GB of dependencies
+cmake -S . -B build -G Ninja
+cmake --build build
+```
 
-- Chat with us on [Zulip][zulip].
-- Follow us on [Mastodon], [Bluesky] and [Facebook].
-- Subscribe to the [Mixxx Blog][blog].
-- Post on the [Mixxx forums][discourse].
+The look lives in [`res/skins/Mixxed-er`](res/skins/Mixxed-er) and
+[`tools/mixxed-er`](tools/mixxed-er). After changing a colour, run
+`python3 tools/mixxed-er/build_skin.py`.
 
-## License
+## Credits and license
 
-Mixxx is released under the GPLv2. See the LICENSE file for a full copy of the
-license.
+Mixxed-er is a modified version of [Mixxx](https://github.com/mixxxdj/mixxx)
+2.6, changed in December 2026. The audio engine, the library and the controller
+support are the work of the [Mixxx team](https://mixxx.org) and its many
+contributors. This is an independent project, not made or endorsed by them.
 
-[mixxx]: https://mixxx.org
-[download-stable]: https://mixxx.org/download/#stable
-[download-testing]: https://mixxx.org/download/#testing
-[issues]: https://github.com/mixxxdj/mixxx/issues
-[fileabug]: https://github.com/mixxxdj/mixxx/issues/new/choose
-[mastodon]: https://floss.social/@mixxx
-[Bluesky]: https://bsky.app/profile/mixxx.bsky.social
-[facebook]: https://www.facebook.com/pages/Mixxx-DJ-Software/21723485212
-[blog]: https://mixxx.org/news/
-[manual]: https://manual.mixxx.org/
-[wiki]: https://github.com/mixxxdj/mixxx/wiki
-[visualstudio2022]: https://docs.microsoft.com/visualstudio/install/install-visual-studio?view=vs-2022
-[easybugs]: https://github.com/mixxxdj/mixxx/issues?q=is%3Aopen+is%3Aissue+label%3Aeasy
-[creating skins]: https://mixxx.org/wiki/doku.php/Creating-Skins
-[help translate content]: https://explore.transifex.com/mixxx-dj-software/
-[Mixxx i18n wiki]: https://github.com/mixxxdj/mixxx/wiki/Internationalization
-[Mixxx localization forum]: https://mixxx.discourse.group/c/translation/13
-[hardware compatibility]: https://manual.mixxx.org/2.3/en/hardware/manuals.html
-[zulip]: https://mixxx.zulipchat.com/
-[discourse]: https://mixxx.discourse.group/
+Free software under the GNU General Public License, version 2 or later. See
+[LICENSE](LICENSE).
+
+Made by [Luca Barbieri](https://github.com/lucabrbi).

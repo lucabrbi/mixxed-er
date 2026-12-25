@@ -1,0 +1,12 @@
+<Template>
+  <WidgetGroup>
+    <ObjectName>DeckCard</ObjectName>
+    <Layout>horizontal</Layout>
+    <SizePolicy>me,me</SizePolicy>
+    <Children>
+      <Template src="skins:Mixxed-er/deck_tempo.xml"/>
+      <Template src="skins:Mixxed-er/deck_disc.xml"/>
+      <Template src="skins:Mixxed-er/deck_panel.xml"/>
+    </Children>
+  </WidgetGroup>
+</Template>

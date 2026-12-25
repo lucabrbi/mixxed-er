@@ -35,6 +35,10 @@
 #include "util/sandbox.h"
 #include "util/versionstore.h"
 
+#ifdef MIXXED_ER_SNAPSHOT
+#include "../tools/mixxed-er/snapshot_harness.h"
+#endif
+
 namespace {
 
 // Exit codes
@@ -110,6 +114,10 @@ int runMixxx(MixxxApplication* pApp, const CmdlineArgs& args) {
         } else {
             qDebug() << "Displaying main window";
             mainWindow.show();
+
+#ifdef MIXXED_ER_SNAPSHOT
+            new SnapshotHarness(&mainWindow, pCoreServices.get());
+#endif
 
             qDebug() << "Running Mixxx";
             exitCode = pApp->exec();
@@ -258,17 +266,9 @@ int main(int argc, char * argv[]) {
             ConfigKey(kConfigGroup, kNotifyMaxDbgTimeKey), 10);
     app.setNotifyWarningThreshold(notifywarningThreshold);
 
-#ifdef Q_OS_MACOS
-    // TODO: At this point it is too late to provide the same settings path to all components
-    // and too early to log errors and give users advises in their system language.
-    // Calling this from main.cpp before the QApplication is initialized may cause a crash
-    // due to potential QMessageBox invocations within migrateOldSettings().
-    // Solution: Start Mixxx with default settings, migrate the preferences, and then restart
-    // immediately.
-    if (!args.getSettingsPathSet()) {
-        CmdlineArgs::Instance().setSettingsPath(Sandbox::migrateOldSettings());
-    }
-#endif
+    // Unlike Mixxx there is no migration of old settings here: Mixxed-er keeps
+    // its settings and library in a folder of its own and must never move or
+    // open those of an installed Mixxx.
 
 #ifdef __APPLE__
     QDir dir(QApplication::applicationDirPath());

@@ -52,6 +52,9 @@
 #include "sources/soundsourceproxy.h"
 #include "track/track.h"
 #include "util/debug.h"
+#ifdef Q_OS_MACOS
+#include "util/mactitlebar.h"
+#endif
 #include "util/desktophelper.h"
 #include "util/sandbox.h"
 #include "util/scopedoverridecursor.h"
@@ -359,6 +362,9 @@ void MixxxMainWindow::initialize() {
         m_pCentralWidget = oldWidget;
         //TODO (XXX) add dialog to warn user and launch skin choice page
     } else {
+#ifdef Q_OS_MACOS
+        blendTitleBar(this);
+#endif
         m_pMenuBar->setStyleSheet(m_pCentralWidget->styleSheet());
     }
 
@@ -573,10 +579,14 @@ void MixxxMainWindow::initializeWindow() {
     // start if we did shut down while in fullscreen mode and with
     // [Config],StartInFullscreen = 1
     // (slotViewFullScreen(true) in  initialize() is a no-op then)
-    restoreGeometry(QByteArray::fromBase64(
-            m_pCoreServices->getSettings()
-                    ->getValueString(ConfigKey("[MainWindow]", "geometry"))
-                    .toUtf8()));
+    const QString geometry = m_pCoreServices->getSettings()->getValueString(
+            ConfigKey("[MainWindow]", "geometry"));
+    if (geometry.isEmpty()) {
+        // Fill the screen on the first start
+        setWindowState(Qt::WindowMaximized);
+    } else {
+        restoreGeometry(QByteArray::fromBase64(geometry.toUtf8()));
+    }
     restoreState(QByteArray::fromBase64(
             m_pCoreServices->getSettings()
                     ->getValueString(ConfigKey("[MainWindow]", "state"))
@@ -1228,7 +1238,7 @@ void MixxxMainWindow::slotHelpAbout() {
 }
 
 void MixxxMainWindow::slotLibraryScanSummaryDlg(const LibraryScanResultSummary& result) {
-    if (!m_pCoreServices->getSettings()->getValue<bool>(
+    if (result.quiet || !m_pCoreServices->getSettings()->getValue<bool>(
                 mixxx::library::prefs::kShowScanSummaryConfigKey, true)) {
         return;
     }

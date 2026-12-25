@@ -429,17 +429,6 @@ CoreServices::~CoreServices() {
 }
 
 void CoreServices::initializeSettings() {
-#ifdef Q_OS_MACOS
-    // TODO: At this point it is too late to provide the same settings path to all components
-    // and too early to log errors and give users advises in their system language.
-    // Calling this from main.cpp before the QApplication is initialized may cause a crash
-    // due to potential QMessageBox invocations within migrateOldSettings().
-    // Solution: Start Mixxx with default settings, migrate the preferences, and then restart
-    // immediately.
-    if (!m_cmdlineArgs.getSettingsPathSet()) {
-        CmdlineArgs::Instance().setSettingsPath(Sandbox::migrateOldSettings());
-    }
-#endif
     QString settingsPath = m_cmdlineArgs.getSettingsPath();
 
     // Verify we can access the custom settings directory. If it is unwritable
@@ -727,8 +716,11 @@ void CoreServices::initialize(QApplication* pApp) {
             Qt::UniqueConnection);
     // Scan the library directory. Do this after the skinloader has
     // loaded a skin, see issue #6625
+    const bool scanForNewSongs = m_pLibrary->startAutoImport();
     if (rescan || musicDirAdded || m_pSettingsManager->shouldRescanLibrary()) {
         m_pTrackCollectionManager->startLibraryAutoScan();
+    } else if (scanForNewSongs) {
+        m_pTrackCollectionManager->startLibraryQuietScan();
     }
 
     // This has to be done before m_pSoundManager->setupDevices()

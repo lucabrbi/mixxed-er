@@ -3,11 +3,13 @@
 #include <QApplication>
 #include <QDir>
 #include <QMessageBox>
+#include <QScrollBar>
 
 #include "control/controlobject.h"
 #include "controllers/keyboard/keyboardeventfilter.h"
 #include "library/analysis/analysisfeature.h"
 #include "library/autodj/autodjfeature.h"
+#include "library/autoimport.h"
 #include "library/banshee/bansheefeature.h"
 #include "library/browse/browsefeature.h"
 #ifdef __ENGINEPRIME__
@@ -54,7 +56,7 @@ using namespace mixxx::library::prefs;
 const QString Library::m_sTrackViewName = QString("WTrackTableView");
 
 // The default row height of the library.
-const int Library::kDefaultRowHeightPx = 20;
+const int Library::kDefaultRowHeightPx = 30;
 
 Library::Library(
         QObject* parent,
@@ -73,7 +75,8 @@ Library::Library(
           m_pMixxxLibraryFeature(nullptr),
           m_pPlaylistFeature(nullptr),
           m_pCrateFeature(nullptr),
-          m_pAnalysisFeature(nullptr) {
+          m_pAnalysisFeature(nullptr),
+          m_pAutoImport(nullptr) {
     qRegisterMetaType<LibraryRemovalType>("LibraryRemovalType");
 
     m_pKeyNotation.reset(
@@ -595,8 +598,37 @@ void Library::slotLoadTrackToPlayer(
 #endif
 
 void Library::slotRefreshLibraryModels() {
+    // The list is built anew. Songs can turn up at any time, so keep the user's
+    // place in it.
+    WTrackTableView* pTrackTableView =
+            m_pLibraryWidget ? m_pLibraryWidget->getCurrentTrackTableView() : nullptr;
+    QList<TrackId> selectedTrackIds;
+    TrackId currentTrackId;
+    int scrollPosition = 0;
+    if (pTrackTableView && dynamic_cast<TrackModel*>(pTrackTableView->model())) {
+        selectedTrackIds = pTrackTableView->getSelectedTrackIds();
+        currentTrackId = pTrackTableView->getCurrentTrackId();
+        scrollPosition = pTrackTableView->verticalScrollBar()->value();
+    }
+
     m_pMixxxLibraryFeature->refreshLibraryModels();
     m_pAnalysisFeature->refreshLibraryModels();
+
+    if (currentTrackId.isValid() && pTrackTableView->getCurrentTrackId() != currentTrackId) {
+        pTrackTableView->verticalScrollBar()->setValue(scrollPosition);
+        // Scrolls only if the song isn't visible there anymore
+        pTrackTableView->setCurrentTrackId(currentTrackId, 0, true);
+        pTrackTableView->setSelectedTracks(selectedTrackIds);
+    }
+}
+
+bool Library::startAutoImport() {
+    VERIFY_OR_DEBUG_ASSERT(!m_pAutoImport) {
+        return false;
+    }
+    m_pAutoImport = make_parented<mixxx::AutoImport>(
+            this, m_pConfig, m_pTrackCollectionManager, m_pAnalysisFeature);
+    return m_pAutoImport->start();
 }
 
 void Library::slotCreatePlaylist() {

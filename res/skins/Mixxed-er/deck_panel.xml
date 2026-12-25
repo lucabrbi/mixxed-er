@@ -1,0 +1,243 @@
+<Template>
+  <WidgetGroup>
+    <ObjectName>Panel</ObjectName>
+    <Layout>vertical</Layout>
+    <SizePolicy>me,me</SizePolicy>
+    <MinimumSize>224,</MinimumSize>
+    <MaximumSize>248,</MaximumSize>
+    <Children>
+      <WidgetGroup>
+        <ObjectName>Row</ObjectName>
+        <Layout>horizontal</Layout>
+        <SizePolicy>me,f</SizePolicy>
+        <Children>
+
+          <Number>
+            <TooltipId>visual_bpm</TooltipId>
+            <ObjectName>Bpm</ObjectName>
+            <Size>120f,42f</Size>
+            <Alignment>left</Alignment>
+            <NumberOfDigits>1</NumberOfDigits>
+            <Connection><ConfigKey><Variable name="Group"/>,visual_bpm</ConfigKey></Connection>
+          </Number>
+          <WidgetGroup><Size>0me,1f</Size></WidgetGroup>
+          <Key>
+            <TooltipId>track_key</TooltipId>
+            <ObjectName>Value</ObjectName>
+            <Size>44f,42f</Size>
+            <Alignment>right</Alignment>
+            <Group><Variable name="Group"/></Group>
+            <Connection><ConfigKey><Variable name="Group"/>,visual_key</ConfigKey></Connection>
+          </Key>
+        </Children>
+        
+      </WidgetGroup>
+
+      <Template src="skins:Mixxed-er/overview.xml"/>
+
+      <GlyphField>
+        <ObjectName>GlyphStrip</ObjectName>
+        <SizePolicy>me,me</SizePolicy>
+        <MinimumSize>100,44</MinimumSize>
+        <Name>deck<Variable name="ChanNum"/></Name>
+        <Groups><Variable name="Group"/></Groups>
+        <Rows>5</Rows>
+        <GlyphSet><Variable name="GlyphSet"/></GlyphSet>
+        <Palette1><Variable name="Palette"/></Palette1>
+      </GlyphField>
+
+      <WidgetGroup>
+        <ObjectName>RowCues</ObjectName>
+        <Layout>horizontal</Layout>
+        <SizePolicy>me,f</SizePolicy>
+        <Children>
+<Template src="skins:Mixxed-er/controls/hotcue.xml">
+    <SetVariable name="Number">1</SetVariable>
+  </Template>
+<WidgetGroup><Size>0me,1f</Size></WidgetGroup>
+<Template src="skins:Mixxed-er/controls/hotcue.xml">
+    <SetVariable name="Number">2</SetVariable>
+  </Template>
+<WidgetGroup><Size>0me,1f</Size></WidgetGroup>
+<Template src="skins:Mixxed-er/controls/hotcue.xml">
+    <SetVariable name="Number">3</SetVariable>
+  </Template>
+<WidgetGroup><Size>0me,1f</Size></WidgetGroup>
+<Template src="skins:Mixxed-er/controls/hotcue.xml">
+    <SetVariable name="Number">4</SetVariable>
+  </Template>
+<WidgetGroup><Size>0me,1f</Size></WidgetGroup>
+<Template src="skins:Mixxed-er/controls/hotcue.xml">
+    <SetVariable name="Number">5</SetVariable>
+  </Template>
+<WidgetGroup><Size>0me,1f</Size></WidgetGroup>
+<Template src="skins:Mixxed-er/controls/hotcue.xml">
+    <SetVariable name="Number">6</SetVariable>
+  </Template>
+<WidgetGroup><Size>0me,1f</Size></WidgetGroup>
+<Template src="skins:Mixxed-er/controls/hotcue.xml">
+    <SetVariable name="Number">7</SetVariable>
+  </Template>
+<WidgetGroup><Size>0me,1f</Size></WidgetGroup>
+<Template src="skins:Mixxed-er/controls/hotcue.xml">
+    <SetVariable name="Number">8</SetVariable>
+  </Template>
+        </Children>
+        
+      </WidgetGroup>
+
+      <WidgetGroup>
+        <ObjectName>RowTight</ObjectName>
+        <Layout>horizontal</Layout>
+        <SizePolicy>me,f</SizePolicy>
+        <Children>
+
+          <Template src="skins:Mixxed-er/controls/toggle_right_display.xml">
+    <SetVariable name="TooltipId">beatloop_activate</SetVariable>
+    <SetVariable name="ObjectName">LoopOn</SetVariable>
+    <SetVariable name="Size">30f,26f</SetVariable>
+    <SetVariable name="Text"></SetVariable>
+    <SetVariable name="ConfigKey"><Variable name="Group"/>,beatloop_activate</SetVariable>
+    <SetVariable name="ConfigKeyRight"><Variable name="Group"/>,beatlooproll_activate</SetVariable>
+    <SetVariable name="ConfigKeyDisp"><Variable name="Group"/>,loop_enabled</SetVariable>
+  </Template>
+          <BeatSpinBox>
+            <TooltipId>beatloop_size</TooltipId>
+            <Size>34f,26f</Size>
+            <Value><Variable name="Group"/>,beatloop_size</Value>
+          </BeatSpinBox>
+          <WidgetGroup><Size>0me,1f</Size></WidgetGroup>
+          <Template src="skins:Mixxed-er/controls/toggle.xml">
+    <SetVariable name="TooltipId">jog_scratch_enabled</SetVariable>
+    <SetVariable name="ObjectName">Lit<Variable name="ChanNum"/></SetVariable>
+    <SetVariable name="Size">46f,26f</SetVariable>
+    <SetVariable name="Text">scratch</SetVariable>
+    <SetVariable name="ConfigKey"><Variable name="Group"/>,jog_scratch_enabled</SetVariable>
+  </Template>
+          <WidgetGroup><Size>0me,1f</Size></WidgetGroup>
+          <Template src="skins:Mixxed-er/controls/push_right.xml">
+    <SetVariable name="TooltipId">beatjump_backward</SetVariable>
+    <SetVariable name="ObjectName">JumpBack</SetVariable>
+    <SetVariable name="Size">30f,26f</SetVariable>
+    <SetVariable name="Text"></SetVariable>
+    <SetVariable name="ConfigKey"><Variable name="Group"/>,beatjump_backward</SetVariable>
+    <SetVariable name="ConfigKeyRight"><Variable name="Group"/>,beatjump_1_backward</SetVariable>
+  </Template>
+          <BeatSpinBox>
+            <TooltipId>beatjump_size</TooltipId>
+            <Size>34f,26f</Size>
+            <Value><Variable name="Group"/>,beatjump_size</Value>
+          </BeatSpinBox>
+          <Template src="skins:Mixxed-er/controls/push_right.xml">
+    <SetVariable name="TooltipId">beatjump_forward</SetVariable>
+    <SetVariable name="ObjectName">JumpForward</SetVariable>
+    <SetVariable name="Size">30f,26f</SetVariable>
+    <SetVariable name="Text"></SetVariable>
+    <SetVariable name="ConfigKey"><Variable name="Group"/>,beatjump_forward</SetVariable>
+    <SetVariable name="ConfigKeyRight"><Variable name="Group"/>,beatjump_1_forward</SetVariable>
+  </Template>
+        </Children>
+        
+      </WidgetGroup>
+
+      <WidgetGroup>
+        <ObjectName>RowTight</ObjectName>
+        <Layout>horizontal</Layout>
+        <SizePolicy>me,f</SizePolicy>
+        <Children>
+
+          <Template src="skins:Mixxed-er/controls/push.xml">
+    <SetVariable name="TooltipId">loop_in</SetVariable>
+    <SetVariable name="ObjectName">Btn</SetVariable>
+    <SetVariable name="Size">26me,24f</SetVariable>
+    <SetVariable name="Text">in</SetVariable>
+    <SetVariable name="ConfigKey"><Variable name="Group"/>,loop_in</SetVariable>
+  </Template>
+          <Template src="skins:Mixxed-er/controls/push.xml">
+    <SetVariable name="TooltipId">loop_out</SetVariable>
+    <SetVariable name="ObjectName">Btn</SetVariable>
+    <SetVariable name="Size">28me,24f</SetVariable>
+    <SetVariable name="Text">out</SetVariable>
+    <SetVariable name="ConfigKey"><Variable name="Group"/>,loop_out</SetVariable>
+  </Template>
+          <Template src="skins:Mixxed-er/controls/toggle.xml">
+    <SetVariable name="TooltipId">keylock</SetVariable>
+    <SetVariable name="ObjectName">Lit<Variable name="ChanNum"/></SetVariable>
+    <SetVariable name="Size">28me,24f</SetVariable>
+    <SetVariable name="Text">key</SetVariable>
+    <SetVariable name="ConfigKey"><Variable name="Group"/>,keylock</SetVariable>
+  </Template>
+          <Template src="skins:Mixxed-er/controls/toggle.xml">
+    <SetVariable name="TooltipId">slip_mode</SetVariable>
+    <SetVariable name="ObjectName">Lit<Variable name="ChanNum"/></SetVariable>
+    <SetVariable name="Size">28me,24f</SetVariable>
+    <SetVariable name="Text">slip</SetVariable>
+    <SetVariable name="ConfigKey"><Variable name="Group"/>,slip_enabled</SetVariable>
+  </Template>
+          <Template src="skins:Mixxed-er/controls/toggle.xml">
+    <SetVariable name="TooltipId">EffectUnit_deck_enabled</SetVariable>
+    <SetVariable name="ObjectName">Lit<Variable name="ChanNum"/></SetVariable>
+    <SetVariable name="Size">28me,24f</SetVariable>
+    <SetVariable name="Text">fx1</SetVariable>
+    <SetVariable name="ConfigKey">[EffectRack1_EffectUnit1],group_<Variable name="Group"/>_enable</SetVariable>
+  </Template>
+          <Template src="skins:Mixxed-er/controls/toggle.xml">
+    <SetVariable name="TooltipId">EffectUnit_deck_enabled</SetVariable>
+    <SetVariable name="ObjectName">Lit<Variable name="ChanNum"/></SetVariable>
+    <SetVariable name="Size">28me,24f</SetVariable>
+    <SetVariable name="Text">fx2</SetVariable>
+    <SetVariable name="ConfigKey">[EffectRack1_EffectUnit2],group_<Variable name="Group"/>_enable</SetVariable>
+  </Template>
+          <Template src="skins:Mixxed-er/controls/push.xml">
+    <SetVariable name="TooltipId">eject</SetVariable>
+    <SetVariable name="ObjectName">Eject</SetVariable>
+    <SetVariable name="Size">24f,24f</SetVariable>
+    <SetVariable name="Text"></SetVariable>
+    <SetVariable name="ConfigKey"><Variable name="Group"/>,eject</SetVariable>
+  </Template>
+        </Children>
+        <Connection>
+          <ConfigKey persist="true">[Skin],show_deck_extras</ConfigKey>
+          <BindProperty>visible</BindProperty>
+        </Connection>
+      </WidgetGroup>
+
+      <WidgetGroup>
+        <ObjectName>RowWide</ObjectName>
+        <Layout>horizontal</Layout>
+        <SizePolicy>me,f</SizePolicy>
+        <Children>
+
+          <WidgetGroup><Size>0me,1f</Size></WidgetGroup>
+          <Template src="skins:Mixxed-er/controls/cue.xml">
+    <SetVariable name="TooltipId">cue_default_cue_gotoandstop</SetVariable>
+    <SetVariable name="ObjectName">Round<Variable name="ChanNum"/></SetVariable>
+    <SetVariable name="Size">46f,46f</SetVariable>
+    <SetVariable name="Text">cue</SetVariable>
+    <SetVariable name="ConfigKey"><Variable name="Group"/>,cue_default</SetVariable>
+    <SetVariable name="ConfigKeyRight"><Variable name="Group"/>,cue_gotoandstop</SetVariable>
+    <SetVariable name="ConfigKeyDisp"><Variable name="Group"/>,cue_indicator</SetVariable>
+  </Template>
+          <Template src="skins:Mixxed-er/controls/play.xml">
+    <SetVariable name="TooltipId">play_cue_set</SetVariable>
+    <SetVariable name="ObjectName">Play<Variable name="ChanNum"/></SetVariable>
+    <SetVariable name="Size">56f,56f</SetVariable>
+    <SetVariable name="Text"></SetVariable>
+    <SetVariable name="ConfigKey"><Variable name="Group"/>,play</SetVariable>
+    <SetVariable name="ConfigKeyRight"><Variable name="Group"/>,cue_set</SetVariable>
+    <SetVariable name="ConfigKeyDisp"><Variable name="Group"/>,play_latched</SetVariable>
+  </Template>
+          <Template src="skins:Mixxed-er/controls/toggle.xml">
+    <SetVariable name="TooltipId">sync_enabled</SetVariable>
+    <SetVariable name="ObjectName">Round<Variable name="ChanNum"/></SetVariable>
+    <SetVariable name="Size">46f,46f</SetVariable>
+    <SetVariable name="Text">sync</SetVariable>
+    <SetVariable name="ConfigKey"><Variable name="Group"/>,sync_enabled</SetVariable>
+  </Template>
+          <WidgetGroup><Size>0me,1f</Size></WidgetGroup>
+        </Children>
+        
+      </WidgetGroup>
+    </Children>
+  </WidgetGroup>
+</Template>

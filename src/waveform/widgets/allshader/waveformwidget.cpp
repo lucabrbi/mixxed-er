@@ -110,7 +110,6 @@ WaveformWidget::addWaveformSignalRenderer(WaveformWidgetType::Type type,
     if (options & WaveformRendererSignalBase::Option::HighDetail) {
         switch (type) {
         case ::WaveformWidgetType::RGB:
-        case ::WaveformWidgetType::Filtered:
         case ::WaveformWidgetType::Stacked:
             return addWaveformSignalRenderer<WaveformRendererTextured>(
                     type, positionSource, options);
@@ -236,9 +235,6 @@ WaveformRendererSignalBase::Options WaveformWidget::supportedOptions(
     switch (type) {
     case WaveformWidgetType::Type::RGB:
         options = WaveformRendererSignalBase::Option::AllOptionsCombined;
-        break;
-    case WaveformWidgetType::Type::Filtered:
-        options = WaveformRendererSignalBase::Option::HighDetail;
         break;
     case WaveformWidgetType::Type::Stacked:
         options = WaveformRendererSignalBase::Option::HighDetail;

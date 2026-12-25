@@ -1,0 +1,135 @@
+<Template>
+  <WidgetGroup>
+    <ObjectName>MixerCard</ObjectName>
+    <Layout>vertical</Layout>
+    <SizePolicy>f,me</SizePolicy>
+    <Children>
+      <WidgetGroup>
+        <ObjectName>Row</ObjectName>
+        <Layout>horizontal</Layout>
+        <SizePolicy>f,me</SizePolicy>
+        <Children>
+          <Template src="skins:Mixxed-er/mixer_knobs.xml">
+    <SetVariable name="ChanNum">1</SetVariable>
+    <SetVariable name="Group">[Channel1]</SetVariable>
+    <SetVariable name="Accent"><Variable name="Accent1"/></SetVariable>
+    <SetVariable name="Disc"><Variable name="Disc1"/></SetVariable>
+    <SetVariable name="Palette"><Variable name="Palette1"/></SetVariable>
+    <SetVariable name="GlyphSet">5</SetVariable>
+    <SetVariable name="WaveLow"><Variable name="WaveLow1"/></SetVariable>
+    <SetVariable name="WaveMid"><Variable name="WaveMid1"/></SetVariable>
+    <SetVariable name="WaveHigh"><Variable name="WaveHigh1"/></SetVariable>
+  </Template>
+          <Template src="skins:Mixxed-er/mixer_fader_left.xml">
+    <SetVariable name="ChanNum">1</SetVariable>
+    <SetVariable name="Group">[Channel1]</SetVariable>
+    <SetVariable name="Accent"><Variable name="Accent1"/></SetVariable>
+    <SetVariable name="Disc"><Variable name="Disc1"/></SetVariable>
+    <SetVariable name="Palette"><Variable name="Palette1"/></SetVariable>
+    <SetVariable name="GlyphSet">5</SetVariable>
+    <SetVariable name="WaveLow"><Variable name="WaveLow1"/></SetVariable>
+    <SetVariable name="WaveMid"><Variable name="WaveMid1"/></SetVariable>
+    <SetVariable name="WaveHigh"><Variable name="WaveHigh1"/></SetVariable>
+  </Template>
+          <WidgetGroup>
+            <ObjectName>Centered</ObjectName>
+            <Layout>vertical</Layout>
+            <SizePolicy>f,me</SizePolicy>
+            <Children>
+              <MixOrb>
+                <ObjectName>MixOrb</ObjectName>
+                <Size>84f,84f</Size>
+                <CornerRadius>20</CornerRadius>
+              </MixOrb>
+              <WidgetGroup><Size>1f,8f</Size></WidgetGroup>
+              <WidgetGroup>
+                <Layout>horizontal</Layout>
+                <SizePolicy>me,f</SizePolicy>
+                <Children>
+                  <WidgetGroup><Size>0me,1f</Size></WidgetGroup>
+                  <Template src="skins:Mixxed-er/controls/knob.xml">
+    <SetVariable name="TooltipId">main_gain</SetVariable>
+    <SetVariable name="ConfigKey">[Master],gain</SetVariable>
+    <SetVariable name="ArcColor"><Variable name="MainArc"/></SetVariable>
+    <SetVariable name="ArcUnipolar">true</SetVariable>
+    <SetVariable name="Label">main</SetVariable>
+  </Template>
+                  <WidgetGroup><Size>0me,1f</Size></WidgetGroup>
+                </Children>
+              </WidgetGroup>
+              <WidgetGroup>
+                <Layout>horizontal</Layout>
+                <SizePolicy>me,f</SizePolicy>
+                <Children>
+                  <WidgetGroup><Size>0me,1f</Size></WidgetGroup>
+                  <Template src="skins:Mixxed-er/controls/knob.xml">
+    <SetVariable name="TooltipId">headphone_gain</SetVariable>
+    <SetVariable name="ConfigKey">[Master],headGain</SetVariable>
+    <SetVariable name="ArcColor"><Variable name="MainArc"/></SetVariable>
+    <SetVariable name="ArcUnipolar">true</SetVariable>
+    <SetVariable name="Label">phones</SetVariable>
+  </Template>
+                  <WidgetGroup><Size>0me,1f</Size></WidgetGroup>
+                </Children>
+              </WidgetGroup>
+              <WidgetGroup>
+                <Layout>horizontal</Layout>
+                <SizePolicy>me,f</SizePolicy>
+                <Children>
+                  <WidgetGroup><Size>0me,1f</Size></WidgetGroup>
+                  <Template src="skins:Mixxed-er/controls/knob.xml">
+    <SetVariable name="TooltipId">headMix</SetVariable>
+    <SetVariable name="ConfigKey">[Master],headMix</SetVariable>
+    <SetVariable name="ArcColor"><Variable name="MainArc"/></SetVariable>
+    <SetVariable name="ArcUnipolar">false</SetVariable>
+    <SetVariable name="Label">cue/mix</SetVariable>
+  </Template>
+                  <WidgetGroup><Size>0me,1f</Size></WidgetGroup>
+                </Children>
+              </WidgetGroup>
+            </Children>
+          </WidgetGroup>
+          <Template src="skins:Mixxed-er/mixer_fader_right.xml">
+    <SetVariable name="ChanNum">2</SetVariable>
+    <SetVariable name="Group">[Channel2]</SetVariable>
+    <SetVariable name="Accent"><Variable name="Accent2"/></SetVariable>
+    <SetVariable name="Disc"><Variable name="Disc2"/></SetVariable>
+    <SetVariable name="Palette"><Variable name="Palette2"/></SetVariable>
+    <SetVariable name="GlyphSet">0</SetVariable>
+    <SetVariable name="WaveLow"><Variable name="WaveLow2"/></SetVariable>
+    <SetVariable name="WaveMid"><Variable name="WaveMid2"/></SetVariable>
+    <SetVariable name="WaveHigh"><Variable name="WaveHigh2"/></SetVariable>
+  </Template>
+          <Template src="skins:Mixxed-er/mixer_knobs.xml">
+    <SetVariable name="ChanNum">2</SetVariable>
+    <SetVariable name="Group">[Channel2]</SetVariable>
+    <SetVariable name="Accent"><Variable name="Accent2"/></SetVariable>
+    <SetVariable name="Disc"><Variable name="Disc2"/></SetVariable>
+    <SetVariable name="Palette"><Variable name="Palette2"/></SetVariable>
+    <SetVariable name="GlyphSet">0</SetVariable>
+    <SetVariable name="WaveLow"><Variable name="WaveLow2"/></SetVariable>
+    <SetVariable name="WaveMid"><Variable name="WaveMid2"/></SetVariable>
+    <SetVariable name="WaveHigh"><Variable name="WaveHigh2"/></SetVariable>
+  </Template>
+        </Children>
+      </WidgetGroup>
+      <WidgetGroup>
+        <ObjectName>Centered</ObjectName>
+        <Layout>horizontal</Layout>
+        <SizePolicy>me,f</SizePolicy>
+        <Children>
+          <SliderComposed>
+            <TooltipId>crossfader</TooltipId>
+            <Size>220f,32f</Size>
+            <Handle scalemode="STRETCH_ASPECT">skins:Mixxed-er/<Variable name="S"/>/crossfader_handle.svg</Handle>
+            <Slider scalemode="STRETCH_ASPECT">skins:Mixxed-er/<Variable name="S"/>/crossfader_bg.svg</Slider>
+            <Horizontal>true</Horizontal>
+            <Connection>
+              <ConfigKey>[Master],crossfader</ConfigKey>
+            </Connection>
+          </SliderComposed>
+        </Children>
+      </WidgetGroup>
+    </Children>
+  </WidgetGroup>
+</Template>

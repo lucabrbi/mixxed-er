@@ -3,6 +3,7 @@
 #include "control/controlproxy.h"
 #include "moc_waveformrenderersignalbase.cpp"
 #include "util/colorcomponents.h"
+#include "util/math.h"
 #include "waveform/waveform.h"
 #include "waveform/waveformwidgetfactory.h"
 #include "waveformwidgetrenderer.h"
@@ -166,7 +167,8 @@ void WaveformRendererSignalBase::getGains(float* pAllGain,
         *pAllGain = static_cast<CSAMPLE_GAIN>(
                             m_pWaveformRenderer->getGain()) *
                 m_allChannelVisualGain;
-        ;
+        // Gain above unity would clip the waveform to a solid block.
+        *pAllGain = math_min(*pAllGain, 1.f);
     }
 
     if (pLowGain || pMidGain || pHighGain) {
@@ -199,6 +201,11 @@ void WaveformRendererSignalBase::getGains(float* pAllGain,
                 highVisualGain = 0;
             }
         }
+
+        // Boosting an EQ must not make the waveform taller, only cutting shows.
+        lowVisualGain = math_min(lowVisualGain, 1.f);
+        midVisualGain = math_min(midVisualGain, 1.f);
+        highVisualGain = math_min(highVisualGain, 1.f);
 
         if (pLowGain != nullptr) {
             *pLowGain = lowVisualGain;

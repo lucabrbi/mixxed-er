@@ -6,6 +6,7 @@
 #include "util/math.h"
 #include "util/timer.h"
 #include "waveform/renderers/waveformsignalcolors.h"
+#include "waveform/renderers/waveformthreeband.h"
 
 namespace waveformOverviewRenderer {
 
@@ -198,6 +199,8 @@ void drawWaveformPartLMH(
         startVal = *start;
     }
 
+    const QColor colors[] = {lowColor, midColor, highColor};
+
     if (mono) {
         // Mono means we're going to paint from bottom to top with l+r.
         const qreal dy = pPainter->deviceTransform().dy();
@@ -206,35 +209,24 @@ void drawWaveformPartLMH(
         pPainter->translate(0, 2 * dy);
         // flip y-axis
         pPainter->scale(1, -1);
+    }
 
-        for (int i = startVal, x = startVal / 2; i < end; i += 2, ++x) {
-            x = i / 2;
-            pPainter->setPen(lowColor);
-            pPainter->drawLine(QPoint(x, 0),
-                    QPoint(x, pWaveform->getLow(i) + pWaveform->getLow(i + 1)));
-
-            pPainter->setPen(midColor);
-            pPainter->drawLine(QPoint(x, 0),
-                    QPoint(x, pWaveform->getMid(i) + pWaveform->getMid(i + 1)));
-
-            pPainter->setPen(highColor);
-            pPainter->drawLine(QPoint(x, 0),
-                    QPoint(x, pWaveform->getHigh(i) + pWaveform->getHigh(i + 1)));
-        }
-    } else { // stereo
-        for (int i = startVal, x = startVal / 2; i < end; i += 2, ++x) {
-            x = i / 2;
-            pPainter->setPen(lowColor);
-            pPainter->drawLine(QPoint(x, -pWaveform->getLow(i)),
-                    QPoint(x, pWaveform->getLow(i + 1)));
-
-            pPainter->setPen(midColor);
-            pPainter->drawLine(QPoint(x, -pWaveform->getMid(i)),
-                    QPoint(x, pWaveform->getMid(i + 1)));
-
-            pPainter->setPen(highColor);
-            pPainter->drawLine(QPoint(x, -pWaveform->getHigh(i)),
-                    QPoint(x, pWaveform->getHigh(i + 1)));
+    for (int i = startVal; i < end; i += 2) {
+        const int x = i / 2;
+        const int values[] = {
+                math_max(pWaveform->getLow(i), pWaveform->getLow(i + 1)),
+                math_max(pWaveform->getMid(i), pWaveform->getMid(i + 1)),
+                math_max(pWaveform->getHigh(i), pWaveform->getHigh(i + 1))};
+        for (int band = 0; band < 3; ++band) {
+            // Same bands as the scrolling waveforms, mirrored unless mono.
+            const int height = static_cast<int>(waveformThreeBand::overviewHeight(
+                    static_cast<float>(values[band]), band));
+            if (height == 0) {
+                continue;
+            }
+            pPainter->setPen(colors[band]);
+            pPainter->drawLine(QPoint(x, mono ? 0 : -height),
+                    QPoint(x, mono ? 2 * height : height));
         }
     }
 

@@ -1,0 +1,89 @@
+<Template>
+  <WidgetGroup>
+    <ObjectName>WaveFrame<Variable name="ChanNum"/></ObjectName>
+    <Layout>horizontal</Layout>
+    <SizePolicy>me,me</SizePolicy>
+    <MinimumSize>200,92</MinimumSize>
+    <Children>
+  <Visual>
+    <TooltipId>waveform_display</TooltipId>
+    <Channel><Variable name="ChanNum"/></Channel>
+    <BgColor><Variable name="WaveBg"/></BgColor>
+    <SignalColor><Variable name="Preroll"/></SignalColor>
+    <SignalHighColor><Variable name="WaveHigh"/></SignalHighColor>
+    <SignalMidColor><Variable name="WaveMid"/></SignalMidColor>
+    <SignalLowColor><Variable name="WaveLow"/></SignalLowColor>
+    <SignalRGBHighColor><Variable name="WaveHigh"/></SignalRGBHighColor>
+    <SignalRGBMidColor><Variable name="WaveMid"/></SignalRGBMidColor>
+    <SignalRGBLowColor><Variable name="WaveLow"/></SignalRGBLowColor>
+    <BeatColor><Variable name="BeatColor"/></BeatColor>
+    <AxesColor>#1c1c20</AxesColor>
+    <BarColor>#ff2e2e</BarColor>
+    <PlayPosColor>#ff2e2e</PlayPosColor>
+    <EndOfTrackColor>#ff4d6d</EndOfTrackColor>
+    <DimBrightThreshold>127</DimBrightThreshold>
+    <DefaultMark>
+      <Align>bottom|right</Align>
+      <Color>#ff9a6b</Color>
+      <TextColor>#08080a</TextColor>
+      <Text> %1 </Text>
+    </DefaultMark>
+    <Mark>
+      <Control>cue_point</Control>
+      <Align>top|right</Align>
+      <Color>#ffffff</Color>
+      <TextColor>#08080a</TextColor>
+    </Mark>
+    <MarkRange>
+      <StartControl>loop_start_position</StartControl>
+      <EndControl>loop_end_position</EndControl>
+      <EnabledControl>loop_enabled</EnabledControl>
+      <Color>#5ff2c1</Color>
+      <Opacity>0.35</Opacity>
+      <DisabledColor>#ffffff</DisabledColor>
+      <DisabledOpacity>0.18</DisabledOpacity>
+    </MarkRange>
+    <Mark>
+      <Control>loop_start_position</Control>
+      <Align>top|left</Align>
+      <Color>#5ff2c1</Color>
+      <TextColor>#08080a</TextColor>
+    </Mark>
+    <Mark>
+      <Control>loop_end_position</Control>
+      <Align>top|right</Align>
+      <Color>#5ff2c1</Color>
+      <TextColor>#08080a</TextColor>
+    </Mark>
+    <Mark>
+      <Control>intro_start_position</Control>
+      <Align>top|right</Align>
+      <VisibilityControl>[Skin],show_deck_extras</VisibilityControl>
+      <Color>#8fa3d9</Color>
+      <TextColor>#08080a</TextColor>
+    </Mark>
+    <Mark>
+      <Control>intro_end_position</Control>
+      <Align>top|left</Align>
+      <VisibilityControl>[Skin],show_deck_extras</VisibilityControl>
+      <Color>#8fa3d9</Color>
+      <TextColor>#08080a</TextColor>
+    </Mark>
+    <Mark>
+      <Control>outro_start_position</Control>
+      <Align>top|right</Align>
+      <VisibilityControl>[Skin],show_deck_extras</VisibilityControl>
+      <Color>#8fa3d9</Color>
+      <TextColor>#08080a</TextColor>
+    </Mark>
+    <Mark>
+      <Control>outro_end_position</Control>
+      <Align>top|left</Align>
+      <VisibilityControl>[Skin],show_deck_extras</VisibilityControl>
+      <Color>#8fa3d9</Color>
+      <TextColor>#08080a</TextColor>
+    </Mark>
+  </Visual>
+    </Children>
+  </WidgetGroup>
+</Template>

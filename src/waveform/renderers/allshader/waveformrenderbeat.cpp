@@ -2,6 +2,7 @@
 
 #include <QDomNode>
 
+#include "control/controlproxy.h"
 #include "engine/engine.h"
 #include "moc_waveformrenderbeat.cpp"
 #include "rendergraph/geometry.h"
@@ -9,12 +10,17 @@
 #include "rendergraph/vertexupdaters/vertexupdater.h"
 #include "skin/legacy/skincontext.h"
 #include "track/track.h"
+#include "waveform/renderers/waveformbars.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
 #include "waveform/waveform.h"
 #include "waveform/waveformwidgetfactory.h"
 #include "widget/wskincolor.h"
 
 using namespace rendergraph;
+
+namespace {
+constexpr float kBarMarkHeight{6.f};
+} // namespace
 
 namespace allshader {
 
@@ -24,11 +30,27 @@ WaveformRenderBeat::WaveformRenderBeat(WaveformWidgetRenderer* waveformWidget,
           m_isSlipRenderer(type == ::WaveformRendererAbstract::Slip) {
     initForRectangles<UniColorMaterial>(0);
     setUsePreprocess(true);
+
+    auto pBarNode = std::make_unique<GeometryNode>();
+    m_pBarNode = pBarNode.get();
+    m_pBarNode->initForRectangles<UniColorMaterial>(0);
+    appendChildNode(std::move(pBarNode));
+}
+
+bool WaveformRenderBeat::init() {
+    m_pCuePoint = std::make_unique<ControlProxy>(
+            m_pWaveformRenderer->getGroup(), QStringLiteral("cue_point"));
+    return true;
 }
 
 void WaveformRenderBeat::setup(const QDomNode& node, const SkinContext& skinContext) {
     m_color = QColor(skinContext.selectString(node, QStringLiteral("BeatColor")));
     m_color = WSkinColor::getCorrectColor(m_color).toRgb();
+    // Skins without BarColor get no bar marks.
+    m_barColor = QColor(skinContext.selectString(node, QStringLiteral("BarColor")));
+    if (m_barColor.isValid()) {
+        m_barColor = WSkinColor::getCorrectColor(m_barColor).toRgb();
+    }
 }
 
 void WaveformRenderBeat::draw(QPainter* painter, QPaintEvent* event) {
@@ -41,6 +63,8 @@ void WaveformRenderBeat::preprocess() {
     if (!preprocessInner()) {
         geometry().allocate(0);
         markDirtyGeometry();
+        m_pBarNode->geometry().allocate(0);
+        m_pBarNode->markDirtyGeometry();
     }
 }
 
@@ -119,6 +143,13 @@ bool WaveformRenderBeat::preprocessInner() {
 
     VertexUpdater vertexUpdater{geometry().vertexDataAs<Geometry::Point2D>()};
 
+    const bool drawBars = !m_isSlipRenderer && m_barColor.isValid();
+    // At most every beat gets a top and a bottom mark.
+    m_pBarNode->geometry().allocate(
+            drawBars ? numBeatsInRange * 2 * numVerticesPerLine : 0);
+    VertexUpdater barUpdater{m_pBarNode->geometry().vertexDataAs<Geometry::Point2D>()};
+    const auto downbeat = waveformBars::firstDownbeat(*trackBeats, m_pCuePoint->get());
+
     const float boxBreadth = splitStemTracks
             ? rendererBreadth / static_cast<float>(mixxx::kMaxSupportedStems)
             : rendererBreadth;
@@ -136,6 +167,14 @@ bool WaveformRenderBeat::preprocessInner() {
         const float x1 = static_cast<float>(xBeatPoint);
         const float x2 = x1 + 1.f;
 
+        if (drawBars && (it - downbeat) % waveformBars::kBeatsPerBar == 0) {
+            const float left = x1 - 0.5f;
+            const float right = x1 + 1.5f;
+            barUpdater.addRectangle({left, 0.f}, {right, kBarMarkHeight});
+            barUpdater.addRectangle(
+                    {left, rendererBreadth - kBarMarkHeight}, {right, rendererBreadth});
+        }
+
         if (m_isSlipRenderer && splitStemTracks) {
             for (int stemIdx = 0; stemIdx < mixxx::kMaxSupportedStems; ++stemIdx) {
                 const float posy1 = stemIdx * boxBreadth;
@@ -150,6 +189,14 @@ bool WaveformRenderBeat::preprocessInner() {
     markDirtyGeometry();
 
     DEBUG_ASSERT(reserved == vertexUpdater.index());
+
+    // Collapse the unused marks.
+    while (barUpdater.index() < m_pBarNode->geometry().vertexCount()) {
+        barUpdater.addRectangle({0.f, 0.f}, {0.f, 0.f});
+    }
+    m_pBarNode->material().setUniform(1, m_barColor);
+    m_pBarNode->markDirtyGeometry();
+    m_pBarNode->markDirtyMaterial();
 
     material().setUniform(1, m_color);
     markDirtyMaterial();

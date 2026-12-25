@@ -242,6 +242,7 @@ void DlgPrefLibrary::populateDirList() {
 
 void DlgPrefLibrary::slotResetToDefaults() {
     checkBox_library_scan->setChecked(false);
+    checkBox_auto_import->setChecked(true);
     spinbox_history_track_duplicate_distance->setValue(
             kHistoryTrackDuplicateDistanceDefault);
     spinbox_history_min_tracks_to_keep->setValue(1);
@@ -278,6 +279,8 @@ void DlgPrefLibrary::slotUpdate() {
     populateDirList();
     checkBox_library_scan->setChecked(m_pConfig->getValue(
             kRescanOnStartupConfigKey, false));
+    checkBox_auto_import->setChecked(m_pConfig->getValue(
+            kAutoImportConfigKey, true));
     checkBox_library_scan_summary->setChecked(m_pConfig->getValue(
             kShowScanSummaryConfigKey, true));
 
@@ -521,6 +524,7 @@ void DlgPrefLibrary::slotSeratoMetadataExportClicked(bool checked) {
 void DlgPrefLibrary::slotApply() {
     m_pConfig->set(kRescanOnStartupConfigKey,
             ConfigValue((int)checkBox_library_scan->isChecked()));
+    m_pConfig->setValue(kAutoImportConfigKey, checkBox_auto_import->isChecked());
 
     m_pConfig->set(kShowScanSummaryConfigKey,
             ConfigValue((int)checkBox_library_scan_summary->isChecked()));

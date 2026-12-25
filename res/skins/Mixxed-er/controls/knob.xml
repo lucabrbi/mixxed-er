@@ -1,0 +1,33 @@
+<Template>
+  <WidgetGroup>
+    <Size>44f,49f</Size>
+    <Children>
+      <KnobComposed>
+        <TooltipId><Variable name="TooltipId"/></TooltipId>
+        <Pos>4,0</Pos>
+        <Size>36f,36f</Size>
+        <Knob>skins:Mixxed-er/<Variable name="S"/>/knob_tick.svg</Knob>
+        <BackPath>skins:Mixxed-er/<Variable name="S"/>/knob_bg.svg</BackPath>
+        <MinAngle>-135</MinAngle>
+        <MaxAngle>135</MaxAngle>
+        <ArcRadius>16</ArcRadius>
+        <ArcThickness>1.5</ArcThickness>
+        <ArcBgThickness>1.5</ArcBgThickness>
+        <ArcBgColor><Variable name="TrackColor"/></ArcBgColor>
+        <ArcColor><Variable name="ArcColor"/></ArcColor>
+        <ArcRoundCaps>true</ArcRoundCaps>
+        <ArcUnipolar><Variable name="ArcUnipolar"/></ArcUnipolar>
+        <Connection>
+          <ConfigKey><Variable name="ConfigKey"/></ConfigKey>
+        </Connection>
+      </KnobComposed>
+      <Label>
+        <ObjectName>Hud</ObjectName>
+        <Pos>0,37</Pos>
+        <Size>44f,11f</Size>
+        <Alignment>center</Alignment>
+        <Text><Variable name="Label"/></Text>
+      </Label>
+    </Children>
+  </WidgetGroup>
+</Template>

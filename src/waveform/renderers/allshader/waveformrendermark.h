@@ -74,6 +74,7 @@ class allshader::WaveformRenderMark : public ::WaveformRenderMarkBase,
     void updateUntilMark(double playPosition, double markerPosition);
     void updateDigitsNodeForUntilMark(float x);
     float getMaxHeightForText(float proportion) const;
+    void updateBarCounter(double playPosition, double nextHotcuePosition, float playMarkerPos);
     void updateRangeNode(rendergraph::GeometryNode* pNode,
             const QRectF& rect,
             int numBoxes,
@@ -97,6 +98,12 @@ class allshader::WaveformRenderMark : public ::WaveformRenderMarkBase,
     qreal m_playPosDevicePixelRatio;
 
     DigitsRenderNode* m_pDigitsRenderNode{};
+
+    rendergraph::GeometryNode* m_pBarCounterNode{};
+    std::unique_ptr<ControlProxy> m_pCuePointControl;
+    QString m_barCounterText;
+    QSizeF m_barCounterSize;
+    qreal m_barCounterDevicePixelRatio{};
 
     QColor m_playMarkerForegroundColor;
     QColor m_playMarkerBackgroundColor;

@@ -1,8 +1,13 @@
 #pragma once
 
+#include <memory>
+
 #include "rendergraph/geometrynode.h"
 #include "util/class.h"
 #include "waveform/renderers/allshader/waveformrenderersignalbase.h"
+#include "waveform/waveform.h"
+
+class ControlProxy;
 
 namespace allshader {
 class WaveformRendererFiltered;
@@ -17,6 +22,7 @@ class allshader::WaveformRendererFiltered final
 
     // Pure virtual from WaveformRendererSignalBase, not used
     void onSetup(const QDomNode& node) override;
+    bool onInit() override;
 
     // Virtuals for rendergraph::Node
     void preprocess() override;
@@ -24,6 +30,13 @@ class allshader::WaveformRendererFiltered final
   private:
     const bool m_bRgbStacked;
     bool preprocessInner();
+    float normalizeGain(const ConstWaveformPointer& pWaveform);
+    std::unique_ptr<ControlProxy> m_pPregain;
+
+    // The loudest value of this waveform up to m_peakIndex.
+    ConstWaveformPointer m_pPeakWaveform;
+    int m_peakIndex{};
+    uchar m_peak{};
 
     DISALLOW_COPY_AND_ASSIGN(WaveformRendererFiltered);
 };

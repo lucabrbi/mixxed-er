@@ -1,0 +1,49 @@
+<Template>
+  <WidgetGroup>
+    <ObjectName>Centered</ObjectName>
+    <Layout>vertical</Layout>
+    <SizePolicy>f,me</SizePolicy>
+    <Children>
+      <WidgetGroup>
+        <ObjectName>Centered</ObjectName>
+        <Layout>horizontal</Layout>
+        <SizePolicy>f,f</SizePolicy>
+        <Children>
+<SliderComposed>
+            <TooltipId>channel_volume</TooltipId>
+            <Size>32f,176f</Size>
+            <Handle scalemode="STRETCH_ASPECT">skins:Mixxed-er/<Variable name="S"/>/volume_handle.svg</Handle>
+            <Slider scalemode="STRETCH_ASPECT">skins:Mixxed-er/<Variable name="S"/>/volume_bg.svg</Slider>
+            <Horizontal>false</Horizontal>
+            <BarColor><Variable name="Accent"/></BarColor>
+            <BarWidth>2</BarWidth>
+            <BarMargins>13,13</BarMargins>
+            <BarRoundCaps>true</BarRoundCaps>
+            <BarUnipolar>true</BarUnipolar>
+            <BarAxisPos>16.0</BarAxisPos>
+            <Connection><ConfigKey><Variable name="Group"/>,volume</ConfigKey></Connection>
+          </SliderComposed>
+<VuMeter>
+            <TooltipId>channel_VuMeter</TooltipId>
+            <Size>3f,150f</Size>
+            <PathBack>skins:Mixxed-er/<Variable name="S"/>/vu_bg.svg</PathBack>
+            <PathVu>skins:Mixxed-er/<Variable name="S"/>/vu_<Variable name="ChanNum"/>.svg</PathVu>
+            <Horizontal>false</Horizontal>
+            <PeakHoldSize>0</PeakHoldSize>
+            <PeakHoldTime>0</PeakHoldTime>
+            <PeakFallTime>0</PeakFallTime>
+            <PeakFallStep>1</PeakFallStep>
+            <Connection><ConfigKey><Variable name="Group"/>,vu_meter</ConfigKey></Connection>
+          </VuMeter>
+        </Children>
+      </WidgetGroup>
+      <Template src="skins:Mixxed-er/controls/toggle.xml">
+    <SetVariable name="TooltipId">pfl</SetVariable>
+    <SetVariable name="ObjectName">Pfl</SetVariable>
+    <SetVariable name="Size">32f,28f</SetVariable>
+    <SetVariable name="Text"></SetVariable>
+    <SetVariable name="ConfigKey"><Variable name="Group"/>,pfl</SetVariable>
+  </Template>
+    </Children>
+  </WidgetGroup>
+</Template>

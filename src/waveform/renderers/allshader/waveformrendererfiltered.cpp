@@ -1,13 +1,26 @@
 #include "waveform/renderers/allshader/waveformrendererfiltered.h"
 
+#include "control/controlproxy.h"
 #include "rendergraph/material/rgbmaterial.h"
 #include "rendergraph/vertexupdaters/rgbvertexupdater.h"
 #include "track/track.h"
 #include "util/math.h"
+#include "waveform/renderers/waveformthreeband.h"
 #include "waveform/renderers/waveformwidgetrenderer.h"
 #include "waveform/waveform.h"
+#include "waveform/waveformwidgetfactory.h"
 
 using namespace rendergraph;
+
+namespace {
+
+float bandValue(const WaveformData& data, int band) {
+    const WaveformFilteredData& filtered = data.filtered;
+    return static_cast<float>(
+            band == 0 ? filtered.low : (band == 1 ? filtered.mid : filtered.high));
+}
+
+} // namespace
 
 namespace allshader {
 
@@ -20,7 +33,30 @@ WaveformRendererFiltered::WaveformRendererFiltered(
     setUsePreprocess(true);
 }
 
+float WaveformRendererFiltered::normalizeGain(const ConstWaveformPointer& pWaveform) {
+    if (pWaveform != m_pPeakWaveform) {
+        m_pPeakWaveform = pWaveform;
+        m_peakIndex = 0;
+        m_peak = 0;
+    }
+    // Only looks at what was analyzed since the last time.
+    const int completion = math_min(pWaveform->getCompletion(), pWaveform->getDataSize());
+    for (; m_peakIndex < completion; ++m_peakIndex) {
+        const WaveformFilteredData& filtered = pWaveform->data()[m_peakIndex].filtered;
+        m_peak = math_max(m_peak, math_max(filtered.low, math_max(filtered.mid, filtered.high)));
+    }
+    return m_peak == 0 ? 1.f
+                       : math_min(waveformThreeBand::kMaxNormalizeGain,
+                                 255.f / static_cast<float>(m_peak));
+}
+
 void WaveformRendererFiltered::onSetup(const QDomNode&) {
+}
+
+bool WaveformRendererFiltered::onInit() {
+    m_pPregain = std::make_unique<ControlProxy>(
+            m_pWaveformRenderer->getGroup(), QStringLiteral("pregain"));
+    return true;
 }
 
 void WaveformRendererFiltered::preprocess() {
@@ -89,7 +125,20 @@ bool WaveformRendererFiltered::preprocessInner() {
     const float breadth = static_cast<float>(m_pWaveformRenderer->getBreadth());
     const float halfBreadth = breadth / 2.0f;
 
-    const float heightFactor = allGain * halfBreadth / m_maxValue;
+    // The 3 band look ignores ReplayGain, which would rescale the waveform of
+    // loud tracks. Gain below unity still shrinks it, and there is some
+    // headroom for the bar marks.
+    if (!m_bRgbStacked) {
+        allGain = math_min(1.f, static_cast<float>(m_pPregain->get())) *
+                math_min(1.f,
+                        m_allChannelVisualGain /
+                                static_cast<float>(WaveformWidgetFactory::getVisualGainDefault(
+                                        BandIndex::AllBand)));
+    }
+    const float normalize = m_bRgbStacked ? 1.f : normalizeGain(waveform);
+    const float headroom = m_bRgbStacked ? 1.f : 0.92f;
+
+    const float heightFactor = headroom * allGain * halfBreadth / m_maxValue;
 
     // Effective visual frame for x
     double xVisualFrame = qRound(firstVisualFrame / visualIncrementPerPixel) *
@@ -177,6 +226,25 @@ bool WaveformRendererFiltered::preprocessInner() {
         // instead of passing constant color as vertex.
 
         for (int bandIndex = 0; bandIndex < 3; bandIndex++) {
+            if (!m_bRgbStacked) {
+                // Mirrored like on CDJs, with the louder channel on both sides.
+                float peak = math_max(max[bandIndex][0], max[bandIndex][1]);
+                for (int frames = 1; frames < waveformThreeBand::kMaxTailFrames; ++frames) {
+                    const float tail = waveformThreeBand::tail(frames, bandIndex);
+                    const int index = visualIndexStart - frames * 2;
+                    if (tail <= 0.f || index < 0 || index + 1 >= dataSize) {
+                        break;
+                    }
+                    peak = math_max(peak,
+                            tail *
+                                    math_max(bandValue(data[index], bandIndex),
+                                            bandValue(data[index + 1], bandIndex)));
+                }
+                const float value = waveformThreeBand::height(
+                        math_min(255.f, normalize * peak), bandIndex);
+                max[bandIndex][0] = value;
+                max[bandIndex][1] = value;
+            }
             max[bandIndex][0] *= bandGain[bandIndex];
             max[bandIndex][1] *= bandGain[bandIndex];
 

@@ -1446,6 +1446,7 @@ add_library(
   src/library/autodj/autodjprocessor.cpp
   src/library/autodj/dlgautodj.cpp
   src/library/autodj/dlgautodj.ui
+  src/library/autoimport.cpp
   src/library/banshee/bansheedbconnection.cpp
   src/library/banshee/bansheefeature.cpp
   src/library/banshee/bansheeplaylistmodel.cpp
@@ -1832,6 +1833,8 @@ add_library(
   src/widget/weffectpushbutton.cpp
   src/widget/weffectselector.cpp
   src/widget/wfindonwebmenu.cpp
+  src/widget/wglyphfield.cpp
+  src/widget/wgradientdisc.cpp
   src/widget/whotcuebutton.cpp
   src/widget/wimagestore.cpp
   src/widget/wkey.cpp
@@ -1844,6 +1847,7 @@ add_library(
   src/widget/wlibrarytextbrowser.cpp
   src/widget/wmainmenubar.cpp
   src/widget/wmenucheckbox.cpp
+  src/widget/wmixorb.cpp
   src/widget/wnumber.cpp
   src/widget/wnumberdb.cpp
   src/widget/wnumberpos.cpp
@@ -2168,7 +2172,10 @@ if(APPLE)
       target_compile_definitions(mixxx-lib PUBLIC __IOS_ITUNES_LIBRARY__)
     endif()
   else()
-    target_sources(mixxx-lib PRIVATE src/util/darkappearance.mm)
+    target_sources(
+      mixxx-lib
+      PRIVATE src/util/darkappearance.mm src/util/mactitlebar.mm
+    )
 
     option(
       MACOS_ITUNES_LIBRARY
@@ -2946,6 +2953,7 @@ if(BUILD_TESTING)
     src/test/analyzersilence_test.cpp
     src/test/audiotaperpot_test.cpp
     src/test/autodjprocessor_test.cpp
+    src/test/autoimport_test.cpp
     src/test/basetrackcache_test.cpp
     src/test/beatgridtest.cpp
     src/test/beatmaptest.cpp
@@ -3305,6 +3313,14 @@ if(LOCALECOMPARE)
 elseif(SQLite3_IS_STATIC)
   # in the static case we need to link SQLite3 uncoditionally
   target_link_libraries(mixxx-lib PRIVATE SQLite3::SQLite3)
+endif()
+
+option(MIXXED_ER_SNAPSHOT "Development helper that scripts the app and renders it to PNG" OFF)
+if(MIXXED_ER_SNAPSHOT)
+  set_source_files_properties(
+    src/main.cpp
+    PROPERTIES COMPILE_DEFINITIONS MIXXED_ER_SNAPSHOT
+  )
 endif()
 
 # Denon Engine Prime library export support (using libdjinterop)

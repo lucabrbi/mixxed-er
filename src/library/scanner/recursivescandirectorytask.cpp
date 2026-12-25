@@ -6,6 +6,7 @@
 
 #include "library/scanner/importfilestask.h"
 #include "library/scanner/libraryscanner.h"
+#include "library/scanner/scannerutil.h"
 #include "moc_recursivescandirectorytask.cpp"
 #include "util/fileinfo.h"
 #include "util/timer.h"
@@ -63,6 +64,10 @@ void RecursiveScanDirectoryTask::run() {
             const QRegularExpressionMatch supportedExtensionsMatch =
                     supportedExtensionsRegex.match(fileName);
             if (supportedExtensionsMatch.hasMatch()) {
+                if (currentFileInfo.size() == 0 || ScannerUtil::isVideo(fileName)) {
+                    // An empty file is the placeholder of an unfinished download
+                    continue;
+                }
                 hasher.addData(currentFile.toUtf8());
                 filesToImport.push_back(currentFileInfo);
                 // Record the canonical track location used by track_locations
@@ -79,7 +84,8 @@ void RecursiveScanDirectoryTask::run() {
             }
         } else {
             // File is a directory
-            if (m_scannerGlobal->directoryBlacklisted(currentFile)) {
+            if (ScannerUtil::isIgnoredFolder(currentFileInfo.fileName()) ||
+                    m_scannerGlobal->directoryBlacklisted(currentFile)) {
                 // Skip blacklisted directories like the iTunes Album
                 // Art Folder since it is probably a waste of time.
                 continue;

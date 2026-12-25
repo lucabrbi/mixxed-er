@@ -51,6 +51,8 @@
 #include "widget/weffectparameterknobcomposed.h"
 #include "widget/weffectpushbutton.h"
 #include "widget/weffectselector.h"
+#include "widget/wglyphfield.h"
+#include "widget/wgradientdisc.h"
 #include "widget/whotcuebutton.h"
 #include "widget/wkey.h"
 #include "widget/wknob.h"
@@ -58,6 +60,7 @@
 #include "widget/wlabel.h"
 #include "widget/wlibrary.h"
 #include "widget/wlibrarysidebar.h"
+#include "widget/wmixorb.h"
 #include "widget/wnumber.h"
 #include "widget/wnumberdb.h"
 #include "widget/wnumberpos.h"
@@ -623,6 +626,12 @@ QList<QWidget*> LegacySkinParser::parseNode(const QDomElement& node) {
         result = wrapWidget(parseEffectButtonParameterName(node));
     } else if (nodeName == "Spinny") {
         result = wrapWidget(parseSpinny(node));
+    } else if (nodeName == "GradientDisc") {
+        result = wrapWidget(parseGradientDisc(node));
+    } else if (nodeName == "GlyphField") {
+        result = wrapWidget(parseGlyphField(node));
+    } else if (nodeName == "MixOrb") {
+        result = wrapWidget(parseStandardWidget<WMixOrb>(node));
     } else if (nodeName == "Time") {
         result = wrapWidget(parseLabelWidget<WTime>(node));
     } else if (nodeName == "RecordingDuration") {
@@ -1376,6 +1385,36 @@ QWidget* LegacySkinParser::parseRecordingDuration(const QDomElement& node) {
     p->installEventFilter(m_pKeyboard);
     p->installEventFilter(m_pControllerManager->getControllerLearningEventFilter());
     return p;
+}
+
+QWidget* LegacySkinParser::parseGradientDisc(const QDomElement& node) {
+    const QString group = lookupNodeGroup(node);
+    BaseTrackPlayer* pPlayer = m_pPlayerManager->getPlayer(group);
+    if (!pPlayer) {
+        SKIN_WARNING(node, *m_pContext, QStringLiteral("No player found for group: %1").arg(group));
+        return nullptr;
+    }
+    auto* pDisc = new WGradientDisc(m_pParent, group, m_pConfig, pPlayer);
+    commonWidgetSetup(node, pDisc);
+    connect(pDisc,
+            &WGradientDisc::trackDropped,
+            m_pPlayerManager,
+            &PlayerManager::slotLoadLocationToPlayerMaybePlay);
+    connect(pDisc, &WGradientDisc::cloneDeck, m_pPlayerManager, &PlayerManager::slotCloneDeck);
+    pDisc->setup(node, *m_pContext);
+    pDisc->installEventFilter(m_pKeyboard);
+    pDisc->installEventFilter(m_pControllerManager->getControllerLearningEventFilter());
+    pDisc->Init();
+    return pDisc;
+}
+
+QWidget* LegacySkinParser::parseGlyphField(const QDomElement& node) {
+    auto* pField = new WGlyphField(m_pParent, m_pConfig, m_pPlayerManager);
+    commonWidgetSetup(node, pField);
+    pField->setup(node, *m_pContext);
+    pField->installEventFilter(m_pKeyboard);
+    pField->Init();
+    return pField;
 }
 
 QWidget* LegacySkinParser::parseSpinny(const QDomElement& node) {

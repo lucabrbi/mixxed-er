@@ -22,7 +22,6 @@
 #include "util/versionstore.h"
 #include "waveform/renderers/allshader/waveformrenderersignalbase.h"
 #include "waveform/vsyncthread.h"
-#include "waveform/waveformwidgetfactory.h"
 #include "waveform/widgets/waveformwidgettype.h"
 
 Upgrade::Upgrade()
@@ -60,7 +59,7 @@ upgradeToAllShaders(int unsafeWaveformType,
                     waveformOption};
             ;
         default:
-            return {WaveformWidgetFactory::defaultType(),
+            return {WWT::RGB,
                     WaveformWidgetBackend::AllShader,
                     waveformOption};
         }
@@ -131,7 +130,7 @@ upgradeToAllShaders(int unsafeWaveformType,
                 : allshader::WaveformRendererSignalBase::Option::HighDetail;
         [[fallthrough]];
     default:
-        waveformType = WaveformWidgetFactory::defaultType();
+        waveformType = WWT::RGB;
         break;
     }
     return {waveformType, waveformBackend, waveformOption};

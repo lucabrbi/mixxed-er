@@ -1,0 +1,37 @@
+<Template>
+  <WidgetGroup>
+    <ObjectName>ColumnTight</ObjectName>
+    <Layout>vertical</Layout>
+    <SizePolicy>f,f</SizePolicy>
+    <Children>
+      <Template src="skins:Mixxed-er/controls/knob.xml">
+    <SetVariable name="TooltipId">pregain</SetVariable>
+    <SetVariable name="ConfigKey"><Variable name="Group"/>,pregain</SetVariable>
+    <SetVariable name="ArcColor"><Variable name="Accent"/></SetVariable>
+    <SetVariable name="ArcUnipolar">false</SetVariable>
+    <SetVariable name="Label">gain</SetVariable>
+  </Template>
+      <Template src="skins:Mixxed-er/controls/eq_knob.xml">
+    <SetVariable name="Range">High</SetVariable>
+    <SetVariable name="Parameter">3</SetVariable>
+    <SetVariable name="ArcColor"><Variable name="Accent"/></SetVariable>
+    <SetVariable name="Label">hi</SetVariable>
+  </Template>
+      <Template src="skins:Mixxed-er/controls/eq_knob.xml">
+    <SetVariable name="Range">Mid</SetVariable>
+    <SetVariable name="Parameter">2</SetVariable>
+    <SetVariable name="ArcColor"><Variable name="Accent"/></SetVariable>
+    <SetVariable name="Label">mid</SetVariable>
+  </Template>
+      <Template src="skins:Mixxed-er/controls/eq_knob.xml">
+    <SetVariable name="Range">Low</SetVariable>
+    <SetVariable name="Parameter">1</SetVariable>
+    <SetVariable name="ArcColor"><Variable name="Accent"/></SetVariable>
+    <SetVariable name="Label">low</SetVariable>
+  </Template>
+      <Template src="skins:Mixxed-er/controls/filter_knob.xml">
+    <SetVariable name="ArcColor"><Variable name="Accent"/></SetVariable>
+  </Template>
+    </Children>
+  </WidgetGroup>
+</Template>

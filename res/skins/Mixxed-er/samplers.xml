@@ -1,0 +1,51 @@
+<Template>
+  <WidgetGroup>
+    <ObjectName>Column</ObjectName>
+    <Layout>vertical</Layout>
+    <SizePolicy>me,f</SizePolicy>
+    <Children>
+      <WidgetGroup>
+        <ObjectName>Row</ObjectName>
+        <Layout>horizontal</Layout>
+        <SizePolicy>me,f</SizePolicy>
+        <Children>
+<Template src="skins:Mixxed-er/sampler.xml">
+    <SetVariable name="SamplerNum">1</SetVariable>
+  </Template>
+<Template src="skins:Mixxed-er/sampler.xml">
+    <SetVariable name="SamplerNum">2</SetVariable>
+  </Template>
+<Template src="skins:Mixxed-er/sampler.xml">
+    <SetVariable name="SamplerNum">3</SetVariable>
+  </Template>
+<Template src="skins:Mixxed-er/sampler.xml">
+    <SetVariable name="SamplerNum">4</SetVariable>
+  </Template>
+        </Children>
+      </WidgetGroup>
+      <WidgetGroup>
+        <ObjectName>Row</ObjectName>
+        <Layout>horizontal</Layout>
+        <SizePolicy>me,f</SizePolicy>
+        <Children>
+<Template src="skins:Mixxed-er/sampler.xml">
+    <SetVariable name="SamplerNum">5</SetVariable>
+  </Template>
+<Template src="skins:Mixxed-er/sampler.xml">
+    <SetVariable name="SamplerNum">6</SetVariable>
+  </Template>
+<Template src="skins:Mixxed-er/sampler.xml">
+    <SetVariable name="SamplerNum">7</SetVariable>
+  </Template>
+<Template src="skins:Mixxed-er/sampler.xml">
+    <SetVariable name="SamplerNum">8</SetVariable>
+  </Template>
+        </Children>
+      </WidgetGroup>
+    </Children>
+    <Connection>
+      <ConfigKey persist="true">[Skin],show_samplers</ConfigKey>
+      <BindProperty>visible</BindProperty>
+    </Connection>
+  </WidgetGroup>
+</Template>
